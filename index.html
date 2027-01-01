@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PvZ 2 Level Editor Pro</title>
+<style>
+:root{
+  --bg:#0b1310;--bg2:#101b16;--card:#15231d;--card2:#1b2c24;--border:#2a4136;
+  --text:#e8f3ec;--muted:#93ae9f;--green:#31df72;--green-dim:#1d8f49;
+  --amber:#ffc83d;--purple:#b975ff;--red:#ff6470;--blue:#55b9ff;
+  --shadow:0 8px 28px rgba(0,0,0,.35);--radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",Roboto,system-ui,-apple-system,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#2e483b;border-radius:6px}::-webkit-scrollbar-thumb:hover{background:#3d624f}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer}
+.topbar{background:linear-gradient(90deg,#11231a,#12201a 60%,#1b1728);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:radial-gradient(circle at 30% 30%,#55ff96,#168c43);display:grid;place-items:center;font-size:20px;box-shadow:0 0 20px rgba(49,223,114,.35)}
+.brand-title{font-weight:800;font-size:17px;letter-spacing:.2px}
+.brand-title span{color:var(--green)}
+.brand-sub{font-size:11px;color:var(--muted)}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{background:var(--card2);border:1px solid var(--border);padding:7px 12px;border-radius:8px;font-weight:600;font-size:12.5px;white-space:nowrap;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#23392e;border-color:#3d6650}
+.btn.primary{background:linear-gradient(180deg,#2ad36b,#1aa34f);border-color:#33e97a;color:#062213}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.amber{background:linear-gradient(180deg,#ffcf52,#e2a622);border-color:#ffd970;color:#291b00}
+.btn.purple{background:linear-gradient(180deg,#a960ff,#7c39d6);border-color:#c894ff;color:#fff}
+.btn.danger{background:#3a1c22;border-color:#69404a;color:#ff9aa4}
+.btn.danger:hover{background:#54242d}
+.btn.sm{padding:4px 9px;font-size:11.5px;border-radius:6px}
+.btn.icon{padding:5px 8px;font-size:13px}
+.btn.active{box-shadow:0 0 0 2px var(--green) inset}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#101c16}
+.seg button{background:transparent;border:0;padding:6px 10px;font-size:12px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--green-dim);color:#fff}
+.rtid-switch{display:flex;align-items:center;gap:6px;background:#101c16;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:11.5px;color:var(--muted)}
+.rtid-switch code{color:var(--amber);font-size:11px}
+.tabs{display:flex;gap:6px;padding:10px 18px 0;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
+.tab{background:transparent;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;padding:10px 14px;color:var(--muted);font-weight:700;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:.15s}
+.tab:hover{color:var(--text);background:#16251d}
+.tab.on{background:var(--card);border-color:var(--border);color:var(--green);box-shadow:0 -3px 12px rgba(49,223,114,.08)}
+.badge{background:#233a2d;color:var(--green);border:1px solid #2f6043;border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:800;min-width:20px;text-align:center}
+.tab.on .badge{background:var(--green);color:#072513;border-color:var(--green)}
+.badge.amber{background:#3a2f14;color:var(--amber);border-color:#5f4c1c}
+.badge.purple{background:#2c1d3d;color:var(--purple);border-color:#513578}
+main{flex:1;padding:18px;max-width:1680px;width:100%;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-side{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media(max-width:1150px){.grid2,.grid3,.grid-side{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow);margin-bottom:16px}
+.card:last-child{margin-bottom:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.card-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card-title .ico{font-size:17px}
+.card-desc{font-size:11.5px;color:var(--muted);font-weight:400}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.row:last-child{margin-bottom:0}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.field label{font-size:11.5px;color:var(--muted);font-weight:600}
+.field label .hint{color:#6e8a7b;font-weight:400}
+input[type=text],input[type=number],select,textarea{background:#0d1813;border:1px solid var(--border);border-radius:7px;padding:7px 9px;outline:none;min-width:0;width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(49,223,114,.12)}
+textarea{resize:vertical;min-height:66px;font-family:Consolas,Monaco,monospace;font-size:12px}
+input[type=checkbox]{accent-color:var(--green);width:15px;height:15px;cursor:pointer}
+.checkline{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;user-select:none}
+.checkline input{flex:0 0 auto}
+.subbox{background:#101b16;border:1px solid #24392f;border-radius:9px;padding:11px;margin:9px 0}
+.subbox-title{font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.list-item{background:#101b16;border:1px solid #263c31;border-radius:9px;padding:10px 11px;margin-bottom:8px}
+.list-item:hover{border-color:#355544}
+.list-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#1d3027;border:1px solid #31503f;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
+.chip.purple{background:#2b1c3b;border-color:#5b3a84;color:#d5adff}
+.chip.amber{background:#352b13;border-color:#6a5420;color:var(--amber)}
+.chip.blue{background:#142c3d;border-color:#2a5c7e;color:#8bd3ff}
+.chip.red{background:#3a1c22;border-color:#753942;color:#ffa5ad}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+.mono{font-family:Consolas,Monaco,monospace;font-size:11.5px}
+.note{background:#12231b;border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.8px;color:#b8d3c3;margin:9px 0}
+.note.warn{background:#2a2111;border-left-color:var(--amber);color:#f3dba2}
+.note.danger{background:#2b161b;border-left-color:var(--red);color:#ffc0c6}
+.note.purple{background:#221730;border-left-color:var(--purple);color:#dcc3ff}
+.empty{text-align:center;color:var(--muted);padding:18px;border:1px dashed var(--border);border-radius:9px;font-size:12.5px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+/* Lawn */
+.lawn-wrap{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lawn-colheads{display:grid;grid-template-columns:34px repeat(9,minmax(0,1fr));gap:4px;width:100%;max-width:900px;text-align:center;font-size:10.5px;color:var(--muted);font-weight:700}
+.lawn{display:grid;grid-template-columns:34px repeat(9,minmax(0,1fr));gap:4px;width:100%;max-width:900px}
+.lawn-rowlabel{display:grid;place-items:center;font-weight:800;color:var(--muted);font-size:12px}
+.cell{position:relative;min-height:76px;border:1px solid #345540;border-radius:7px;padding:4px;display:flex;flex-direction:column;gap:3px;cursor:crosshair;transition:.12s;overflow:hidden}
+.cell:nth-child(even){background:linear-gradient(180deg,#1c3c28,#193524)}
+.cell:nth-child(odd){background:linear-gradient(180deg,#214530,#1d3a29)}
+.cell:hover{outline:2px solid var(--amber);outline-offset:-2px;z-index:2}
+.cell.row-even{background:linear-gradient(180deg,#1b3a27,#183222)}
+.cell.row-odd{background:linear-gradient(180deg,#214430,#1c3928)}
+.cell .chips{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+.cell-chip{font-size:9.5px;font-weight:800;padding:2px 4px;border-radius:4px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid rgba(255,255,255,.16)}
+.cell-chip.plant{background:#1a6b3a;color:#dfffe9}
+.cell-chip.grave{background:#4b4b55;color:#f0f0f5}
+.cell-chip.griditem{background:#6b4a18;color:#ffeccb}
+.cell-chip.power{background:#28558a;color:#d5ecff}
+.cell-chip.rail{background:#7a3d20;color:#ffe0cc}
+.cell-chip.railcart{background:#a33b3b;color:#fff0f0}
+.cell-chip.portal{background:#5b2b8a;color:#f1d9ff}
+.cell .cell-x{position:absolute;top:2px;right:4px;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none}
+.brush-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px;margin-bottom:10px}
+.brush{background:#101c16;border:1px solid var(--border);border-radius:9px;padding:8px 9px;text-align:left;font-size:12px;font-weight:700;color:var(--muted);transition:.15s}
+.brush:hover{border-color:#3f6a52;color:var(--text)}
+.brush.on{background:#1a3a29;border-color:var(--green);color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.brush small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:2px}
+.quick-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.quick-chips .btn{font-size:11px;padding:4px 8px}
+/* Waves */
+.wave-list{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;padding-right:4px}
+.wave-item{display:flex;align-items:center;gap:9px;background:#101b16;border:1px solid var(--border);border-radius:9px;padding:8px 10px;cursor:pointer;transition:.15s}
+.wave-item:hover{border-color:#3b604d}
+.wave-item.on{border-color:var(--green);background:#173023}
+.wave-item.flag{border-left:4px solid var(--amber)}
+.wave-num{font-weight:800;font-size:12px;min-width:36px}
+.wave-summary{font-size:11.5px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wave-cost{font-size:11px;color:var(--amber);font-weight:700;white-space:nowrap}
+/* JSON */
+.json-pre{background:#0a120e;border:1px solid var(--border);border-radius:9px;padding:13px;max-height:560px;overflow:auto;font:12px/1.5 Consolas,Monaco,monospace;white-space:pre;tab-size:2}
+.tok-key{color:#7ee2a8}.tok-str{color:#ffd479}.tok-num{color:#8acaff}.tok-bool{color:#c792ff}.tok-null{color:#ff8b94}.tok-comment{color:#5e8a70;font-style:italic}.tok-punct{color:#8aa899}
+.issue{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:12px;border:1px solid}
+.issue.error{background:#2b151a;border-color:#713740;color:#ffb4bc}
+.issue.warn{background:#2b2210;border-color:#6a5422;color:#f6dca0}
+.issue.ok{background:#132b1c;border-color:#2c6b42;color:#a7f0c2}
+/* Modal & toast */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;z-index:80;padding:18px}
+#modal.on{display:flex}
+.modal-box{background:var(--card);border:1px solid #3a5c49;border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#toast{position:fixed;bottom:22px;right:22px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#1b3326;border:1px solid var(--green);color:#d8ffe6;padding:10px 14px;border-radius:9px;box-shadow:var(--shadow);font-size:12.5px;font-weight:600;animation:fade .2s}
+.toast.err{background:#351a21;border-color:var(--red);color:#ffd7dc}
+#dropzone{position:fixed;inset:0;background:rgba(10,29,19,.92);border:4px dashed var(--green);z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:22px;font-weight:800;color:var(--green);pointer-events:none}
+#dropzone.on{display:flex}
+.kbd{background:#0b1611;border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-size:10.5px;color:var(--amber)}
+footer{padding:10px 18px;border-top:1px solid var(--border);color:#6e8a7b;font-size:11px;text-align:center;background:var(--bg2)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🌱</div>
+    <div>
+      <div class="brand-title">PvZ 2 <span>Level Editor Pro</span></div>
+      <div class="brand-sub">Визуальный редактор уровней · JSON/JSON5 · без сервера</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="rtid-switch" title="Формат внутренних ссылок в экспортируемом JSON">
+      RTID:
+      <div class="seg" id="rtidSeg">
+        <button data-rtid="CurrentLevel" class="on">@CurrentLevel</button>
+        <button data-rtid="dot">@.</button>
+      </div>
+      <label class="checkline small" title="Привести все RTID файла к выбранному формату при экспорте"><input type="checkbox" id="normRtid" checked> все</label>
+    </div>
+    <button class="btn" id="btnNew">✨ Новый</button>
+    <button class="btn" id="btnLoad">📂 Загрузить JSON</button>
+    <button class="btn primary" id="btnDownload">⬇ Скачать level.json</button>
+    <input type="file" id="fileInput" accept=".json,.rton.json,application/json,text/plain" style="display:none">
+  </div>
+</div>
+<div class="tabs" id="tabs">
+  <button class="tab on" data-tab="0">⚙ Основные и режимы <span class="badge" id="badge0">0</span></button>
+  <button class="tab" data-tab="1">🌱 Газон 9×5 <span class="badge" id="badge1">0</span></button>
+  <button class="tab" data-tab="2">🏆 Испытания <span class="badge purple" id="badge2">0</span></button>
+  <button class="tab" data-tab="3">🧟 Кастомные зомби <span class="badge purple" id="badge3">0</span></button>
+  <button class="tab" data-tab="4">🌊 Волны и события <span class="badge amber" id="badge4">0</span></button>
+  <button class="tab" data-tab="5">💾 JSON и экспорт <span class="badge" id="badge5">0</span></button>
+</div>
+<main>
+<section class="panel on" id="panel0"></section>
+<section class="panel" id="panel1"></section>
+<section class="panel" id="panel2"></section>
+<section class="panel" id="panel3"></section>
+<section class="panel" id="panel4"></section>
+<section class="panel" id="panel5"></section>
+</main>
+<footer>Автосохранение в localStorage · Drag &amp; Drop JSON в окно · Все поля кодовых имён доступны для ручного ввода · Данные не покидают браузер</footer>
+<div id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast"></div>
+<div id="dropzone">📂 Отпустите JSON-файл для загрузки</div>
+<script>
+const PLANT_CODES=["acorn","actinostemma","aeonium","agave","akee","alarmsagittifolia","aloes","animnuts","anthurium","applemortar","apsarlotus","aquavine","aquaweed","armorflame","asparagus","bamboo","banana","bashopult","beanchemist","bearberry","beercoconut","birthsunflower","bitpeashooter","bloomerang","bloominghearts","blover","bonkchoy","boomflower","boophonegeisha","bowlingbulb","bramble","broccoli","bromelblade","bubblecoral","buduhboom","burdockbatter","buttercup","byttneriameteorhammer","cabbagepult","cactus","carrotlauncher","carrotmissile","caulipower","celerystalker","chainsawburmannii","chardguard","cherry_bomb","chestnut","chilibean","chomper","citron","clawgloriosa","cobcannon","coconutcannon","coffeebean","coldsnapdragon","convallariachemist","cosmicmushroom","cosmicnut","cosmicpea","cosmicsaucer","cosmoss","cottonyeti","cracker","crownflower","cthulhuactinia","cypripedium","dandelion","dartichoke","dazeychain","dendrobiumguard","deodarcedar","devilsflower","dmdragonfruit","doombell","doomshroom","doublesamara","dracaena","draftodil","dragonbabybruit","dragonbruit","dragoncane","dragonfruit","dragonroar","duckpear","dusklobber","eagleclaw","eggplantninja","egretflower","elaeocarpus","electricblueberry","electriccurrant","electricitea","electricpeashooter","electricpeel","eleocurling","empea","endurian","ents","escaperoot","exorcislily","explodeonut","eywa","firecrackerflower","firegourd","firepeashooter","fireshroom","fishhookgrass","flamelady","flattenedshroom","flowerpot","frog","fumeshroom","gardenergrass","garlic","gatlingpea","geraniifencer","ghostpepper","glaciershroom","gloombara","gloomvine","gluttonydragon","goldbloom","goldencassia","goldleaf","goldmagnet","grapeshot","gravebuster","gravitree","greenturnip","grimrose","groundcherry","guacodile","guardshroom","gumnut","hammerflower","happyleek","hatmushroom","headbutterlettuce","heatherbot","heathseeker","heavendatura","heliconiagunner","hocuscrocus","hollybarrierleaf","hollyknight","holonut","homingthistle","horsebean","hotdate","hotpotato","hoyacordata","hurrikale","hydrocotyledrummer","hypnoshroom","iceburg","icelotus","iceshroom","iceweed","icycurrant","imitater","impatiensshooter","imppear","inferno","intensivecarrot","jackfruit","jackolantern","jalapeno","jewelrabbit","kelpguard","kernelpult","kiwibeast","kiwifruit","lancerhoya","laser_bean","lavaguava","lemon","levitater","lightningreed","lilypad","longmalily","lotusshooter","lotusshower","magicbeans","magicshroom","magnetshroom","magnifyinggrass","mandrake","mangofier","mangosteen","mapleblade","marigold","matchflower","maybee","megagatling","melonpult","meteorflower","minigame_imitater","minigame_imitater_adc1","minigame_imitater_adc2","minigame_imitater_adc3","minigame_imitater_adc4","minigame_imitater_adc5","minigame_imitater_defense","minigame_imitater_helper","minigame_imitater_melee1","minigame_imitater_melee2","minigame_imitater_melee3","minigame_imitater_melee4","minigame_imitater_pitfall","minigame_imitater_sun","minishroom","missiletoe","momotaroninja","monotropa","moonflower","moonflower_iz","morningglory","moton","mulberry","nagasalak","narcissusshooter","nekotail","nightcap","nightshade","nukelauncher","oakshooter","olive","olivepit","orchidmage","oxygenalgae","pamegranate","paphiopedilum","parallel_bonkchoy","parallel_cherry_bomb","parallel_chomper","parallel_cobcannon","parallel_doomshroom","parallel_dusklobber","parallel_grimrose","parallel_iceburg","parallel_jackfruit","parallel_kernelpult","parallel_moonflower","parallel_nekotail","parallel_nightshade","parallel_peashooter","parallel_potatomine","parallel_primalpeashooter","parallel_primalpotatomine","parallel_primalsunflower","parallel_primalwallnut","parallel_pumpkin","parallel_shadowpeashooter","parallel_shadowshroom","parallel_shadowvanilla","parallel_spikeweed","parallel_splitpea","parallel_sunflower","parallel_wallnut","parallel_wintermelon","parsnip","passionflower","peach","peanut","peapod","peashooter","peavine","peonychi","pepperpult","perfumeshroom","phatbeet","phoenixfloat","pineapple","pineclone","pinecone","pinkstarfruit","plantain","poisonpeashooter","poisonvine","pokra","pomegranatejeweler","potatomine","powerlily","powerplant","powervine","primalpeashooter","primalpotatomine","primalrafflesia","primalsunflower","primalwallnut","puffshroom","pumpkin","pumpkinwitch","pyrevine","rafflesia","rapeflower","redstinger","repeater","rheumnobile","rhubarbarian","riflebamboo","roseswordman","sapfling","sarracenia","saucer","scaredyshroom","sea_puffshroom","seaderris","seashooter","seashroom","shadowpeashooter","shadowshroom","shadowvanilla","shinevine","shrinkingviolet","slingpea","smallChestnut","smallChestnutLv5","smallcactus","smallcherry","smallexplodeonut","snapdragon","snappea","snowpea","solarsage","soudacheMegagatling","soudacheMegagatling_Electric","soudacheMegagatling_Fire","spartanbamboo","spikerock","spikeweed","splitpea","sporeshroom","springbean","springprincess","squash","stallia","starfruit","stephania","stickybombrice","strawburst","streetlamp","stunion","sugarcane","sunbean","sunflower","sunflowerzombie","sungun","sunpod","sunshroom","sweetpotato","tallnut","tanglekelp","threepeater","thundersnapdragon","thymewarp","tigerstool","toadstool","torchwood","tristerixaphyllus","tuliptrumpeter","tupistrastalker","turkeypult","turnip","twinshoneysuckle","twinsunflower","ultomato","umbrellaleaf","uncharted_carrotlauncher","uncharted_haystack","uncharted_phatbeet","vamporcini","vanilla","wallnut","wasabiwhip","waterrabbit","waxgourd","whitemelon","wintermelon","winterrambutan","wintersweet","wiregelsemium","witchhazel","wizardthorns","xshot","zoybeanpod"];
+const ZOMBIE_CODES=["GingleZombieGhost","Goalkeeper_Zombie","IceYearMonster","Neuropathy","ScreenDoor","SnowmanZombie_gilding","SwimmingRing","SwimmingRingBucket","SwimmingRingCone","air_missile","air_missile_launcher","artifact_acid_large","artifact_acid_mid","artifact_acid_small","atlantis_armor1","atlantis_armor2","atlantis_armor4","atlantis_basic","atlantis_flag","atlantis_gargantuar","atlantis_imp","atlantis_land_armor1","atlantis_land_armor2","atlantis_land_armor4","atlantis_land_basic","atlantis_land_flag","atlantis_land_gargantuar","barrelroller","beach","beach_armor1","beach_armor2","beach_armor4","beach_fem","beach_fem_armor1","beach_fem_armor2","beach_fem_armor4","beach_fisherman","beach_flag","beach_gargantuar","beach_gargantuar_danger","beach_imp","beach_imp_quiff","beach_octopus","beach_shell","beach_snorkel","beach_surfer","beghouled_newspaper","birthday","birthday_barrel","birthday_barrelroller","birthday_flag","birthday_gargantuar","birthday_jetpack","birthday_juggler","birthday_pharaoh","birthday_troglobite","bobsled","bobsled_punk","bowling_camel_onehump","bowling_camel_segment","bowling_disco_mech","bowling_future_jetpack_disco","bowling_lostcity_excavator","bowling_modern_allstar","bowling_modern_newspaper","bowling_tutorial","bowling_tutorial_armor1","bowling_tutorial_armor2","bubble_machine_imp","bumpercar","bumpercar_elite","caketank","camel_almanac","camel_manyhump","camel_manyhump_touch","camel_onehump","camel_onehump_touch","camel_segment","camel_segment_touch","camel_twohump","camel_twohump_touch","cannon","card_game_enemy_cannon_pirate_imp","card_game_enemy_chicken","card_game_enemy_disco_mech","card_game_enemy_fairy_tale_gargantuar","card_game_enemy_future_protector","card_game_enemy_heian_gargantuar","card_game_enemy_heian_ninja","card_game_enemy_pirate_imp","card_game_enemy_skycity_battleplane","cardgame_battleplane","cardgame_cavalry","cardgame_chicken","cardgame_disco_mech","cardgame_electric","cardgame_electric_advanced","cardgame_future_gargantuar","cardgame_mech_cone","cardgame_protector","cardgame_selfexplode","cardgame_tutorial","cardgame_tutorial_armor2","cardgame_weasel","carnie_dove","carnie_dove_artifact","carnie_magician","carnie_magician_artifact","catapult","catapult_zomboss","chicken","chicken_farmer","children_airbubble","children_airbubble_elite","children_ballon","children_lollipops","children_schoolbag","children_toycar","children_toygun","childrensday","childrensday_armor1","childrensday_armor2","childrensday_flag","childrensday_gargantuar","childrensday_imp","christmas","christmas_armor1","christmas_armor2","christmas_caketank","christmas_camel_manyhump","christmas_camel_onehump","christmas_camel_segment","christmas_camel_twohump","christmas_flag","christmas_gargantuar","christmas_gargantuar2","christmas_imp","christmas_imp2","christmas_piano","christmas_poncho","christmas_poncho_no_plate","christmas_poncho_plate","christmas_swashbuckler","cowboy","cowboy_armor1","cowboy_armor2","cowboy_armor4","cowboy_flag","cowboy_gargantuar","cowboy_gargantuar_danger","cthulhu_jelly_fish","cthulhuactinia","cthulhuactinia_imp","dancer","dancer_king","dark","dark_archmage","dark_archmage_replica","dark_armor1","dark_armor2","dark_armor3","dark_armor3_replica","dark_armor4","dark_cavalry","dark_cavalry_replica","dark_cavalry_rider","dark_flag","dark_gargantuar","dark_gargantuar_danger","dark_gargantuar_replica","dark_imp","dark_imp_dragon","dark_juggler","dark_juggler_elite","dark_king","dark_king_elite","dark_replica","dark_rogue","dark_rogue_plus","dark_wizard","dark_wizard_elite","dark_wizard_replica","davezombie","devils_alien_gargantuar","devils_mummy","devils_mummy_imp","dino","dino_armor1","dino_armor2","dino_armor3","dino_armor4","dino_bully","dino_bully_veteran","dino_eggshell","dino_flag","dino_gargantuar","dino_gargantuar_danger","dino_imp","dino_pushbronto","dino_pushegg","dino_pushptero","dino_pushtyranno","dino_pushzomshell","dino_stealbronto","dino_stealegg","dino_stealptero","dino_stealtyranno","dino_stealzomshell","disco_mech","diver","dolphin_rider_zombie","duckytube_armor4","egypt_gargantuar","egypt_gargantuar_danger","egypt_imp","eighties","eighties_8bit","eighties_8bit_armor1","eighties_8bit_armor2","eighties_8bit_armor4","eighties_arcade","eighties_armor1","eighties_armor2","eighties_armor4","eighties_bass","eighties_boombox","eighties_breakdancer","eighties_flag","eighties_gargantuar","eighties_gargantuar_danger","eighties_glitter","eighties_imp","eighties_mc","eighties_punk","elite_heian_onmyoji","elite_heian_onmyoji_pvz1_hard","elite_heian_onmyoji_pvz1_normal","elite_roman_ballista","elite_roman_ballista_pvz1_hard","elite_roman_ballista_pvz1_normal","elite_roman_healer","elite_roman_healer_pvz1_hard","elite_roman_healer_pvz1_normal","elite_skycity_electric","elite_skycity_electric_pvz1_hard","elite_skycity_electric_pvz1_normal","endlesswealth","explorer","explorer_veteran","explosion_proof","fairy_tale","fairy_tale_armed_gargantuar","fairy_tale_armed_gargantuar_Elite","fairy_tale_armor1","fairy_tale_armor2","fairy_tale_armor4","fairy_tale_flag","fairy_tale_gargantuar","fairy_tale_imp","fairy_tale_imp_Elite","fairy_tale_knight","fairy_tale_knight_rider","fairy_tale_witch","fat_dive","feastivus_swashbuckler","figure_skating","fly_chicken","football_mech","future","future_armor1","future_armor2","future_armor4","future_flag","future_gargantuar","future_gargantuar_danger","future_imp","future_jetpack","future_jetpack_disco","future_jetpack_veteran","future_protector","gargantuar_uncharted12th_imp","gargantuar_uncharted_imp","general_caesar_phase1","general_caesar_phase2","general_caesar_phase3","general_treadmill_phase1","general_treadmill_phase2","general_treadmill_phase3","general_zmech_phase1","general_zmech_phase2","general_zmech_phase3","giant_hermit_crab","giftbox","giftbox_armor1","giftbox_armor2","gladiator_zombie","gum","gum_tangyuan1","gum_tangyuan2","gum_tangyuan3","halloween","halloween_armor1","halloween_armor2","halloween_flag","halloween_gargantuar","halloween_imp","hamster_ball","heian_akinndo","heian_armor1","heian_armor2","heian_armor4","heian_flag","heian_gargantuar","heian_gargantuar_danger","heian_hanabi","heian_ninja","heian_onmyoji","heian_sushi","heian_worker","iceage","iceage_armor1","iceage_armor2","iceage_armor3","iceage_armor3_elite","iceage_armor4","iceage_chief","iceage_chief_elite","iceage_dodo","iceage_fat_weasel_elite","iceage_flag","iceage_gargantuar","iceage_gargantuar_danger","iceage_hunter","iceage_hunter_elite","iceage_imp","iceage_ski","iceage_troglobite","iceage_walrus","iceage_weasel","iceage_weasel_elite","iceage_weasel_hover","iceage_weaselhoarder","iceage_weaselhoarder_elite","imppear_imp","invisible_plane","izombie_chicken","izombie_chicken_farmer","izombie_lostcity_doctor","izombie_sunflower","izombie_tutorial_gargantuar","izombie_zombie_gatlingpea","izombie_zombie_jalapeno","izombie_zombie_wallnut","journey_to_the_west","journey_to_the_west_allstar","journey_to_the_west_armor1","journey_to_the_west_armor2","journey_to_the_west_balloon","journey_to_the_west_catapult","journey_to_the_west_flag","journey_to_the_west_gargantuar","journey_to_the_west_huangmei","journey_to_the_west_miner","journey_to_the_west_poncho","journey_to_the_west_red_boy","journey_to_the_west_superfan","journey_to_the_west_trident","kongfu_agile_bronze","kongfu_basic","kongfu_basic_armor1","kongfu_basic_armor2","kongfu_basic_armor3","kongfu_basic_armor4","kongfu_cure_zombie_fire","kongfu_cure_zombie_ice","kongfu_drink","kongfu_flag","kongfu_gong","kongfu_hammer","kongfu_magic_bronze","kongfu_monk_armor4","kongfu_monk_basic","kongfu_monk_blade","kongfu_monk_bucket","kongfu_monk_cone","kongfu_monk_drink","kongfu_monk_flag","kongfu_monk_imp","kongfu_monk_nunchaku","kongfu_monk_torch","kongfu_qigong","kongfu_rocket","kongfu_selfexplode","kongfu_strong_bronze","kongfu_torch","kongfu_zomboss_blade","kongfu_zomboss_blade_vacation","kongfu_zomboss_explosive","kongfu_zomboss_explosive_vacation","kongfu_zomboss_qigong","kongfu_zomboss_qigong_12TH","kongfu_zomboss_qigong_12th","kongfu_zomboss_qigong_vacation","ladder","ladder_festival","lanternfish_rider","lion_dance","lny","lny_armor1","lny_armor2","lny_camel_manyhump","lny_camel_onehump","lny_camel_segment","lny_camel_twohump","lny_flag","lny_imp","lostcity","lostcity_armor1","lostcity_armor2","lostcity_armor4","lostcity_bug","lostcity_bug_armor1","lostcity_bug_armor2","lostcity_bug_armor4","lostcity_crystalskull","lostcity_doctor","lostcity_excavator","lostcity_flag","lostcity_gargantuar","lostcity_gargantuar_danger","lostcity_guide","lostcity_imp","lostcity_impporter","lostcity_jane","lostcity_lostpilot","lostcity_relichunter","lunar_radiation_gargantuar","mausoleum_archer","mausoleum_archer_ghost","mausoleum_archer_ghost_spirit","mausoleum_armor1","mausoleum_armor1_ghost","mausoleum_armor1_ghost_spirit","mausoleum_armor2","mausoleum_armor2_ghost","mausoleum_armor2_ghost_spirit","mausoleum_armor4","mausoleum_armor4_ghost","mausoleum_armor4_ghost_spirit","mausoleum_basic","mausoleum_basic_ghost","mausoleum_basic_ghost_spirit","mausoleum_cavalry","mausoleum_drunkard","mausoleum_drunkard_ghost","mausoleum_drunkard_ghost_spirit","mausoleum_flag","mausoleum_gargantuar","mausoleum_gargantuar_danger","mausoleum_gargantuar_ghost","mausoleum_gargantuar_ghost_sp","mausoleum_imp","mausoleum_piggy","mausoleum_vendor","mech_cone","mirror_queen_phase1","mirror_queen_phase2","mirror_queen_phase3","modern_allstar","modern_balloon","modern_miner","modern_newspaper","modern_solar_truck","modern_superfanimp","moon","moon_armor1","moon_armor2","moon_armor3","moon_flag","moon_gargantuar","moon_ship5000","moon_walker","moon_walker_beacon","mummy","mummy_armor1","mummy_armor2","mummy_armor4","mummy_flag","needforspeed","needforspeed_armor1","needforspeed_armor2","needforspeed_flag","needforspeed_gargantuar","needforspeed_imp","new_pvp_barrelroller","new_pvp_beach_octopus","new_pvp_beach_shell","new_pvp_beach_surfer","new_pvp_beghouled_newspaper","new_pvp_chicken","new_pvp_chicken_farmer","new_pvp_children_ballon","new_pvp_children_toycar","new_pvp_dark","new_pvp_dark_cavalry","new_pvp_dark_imp_dragon","new_pvp_dark_juggler","new_pvp_dark_rogue","new_pvp_dark_wizard","new_pvp_dino_armor3","new_pvp_dino_bully","new_pvp_dino_gargantuar","new_pvp_eighties_breakdancer","new_pvp_eighties_glitter","new_pvp_eighties_mc","new_pvp_eighties_punk","new_pvp_explorer","new_pvp_explosion_proof","new_pvp_fairy_tale_witch","new_pvp_future_gargantuar","new_pvp_future_imp","new_pvp_future_protector","new_pvp_gladiator_zombie","new_pvp_heian_hanabi","new_pvp_heian_ninja","new_pvp_heian_onmyoji","new_pvp_iceage_armor3","new_pvp_iceage_chief","new_pvp_iceage_dodo","new_pvp_iceage_hunter","new_pvp_iceage_troglobite","new_pvp_iceage_weasel","new_pvp_kongfu_drink","new_pvp_kongfu_gong","new_pvp_kongfu_hammer","new_pvp_kongfu_monk_blade","new_pvp_kongfu_monk_nunchaku","new_pvp_kongfu_monk_torch","new_pvp_kongfu_qigong","new_pvp_kongfu_selfexplode","new_pvp_kongfu_strong_bronze","new_pvp_lostcity_bug","new_pvp_lostcity_crystalskull","new_pvp_lostcity_doctor","new_pvp_lostcity_excavator","new_pvp_lostcity_jane","new_pvp_lostcity_relichunter","new_pvp_mech_cone","new_pvp_modern_allstar","new_pvp_modern_balloon","new_pvp_modern_miner","new_pvp_newspaper_veteran","new_pvp_nutcracker","new_pvp_pharaoh","new_pvp_pirate_captain","new_pvp_prospector","new_pvp_renai_gliding","new_pvp_roman_armor4","new_pvp_roman_ballista","new_pvp_roman_healer","new_pvp_steam_coal_miner","new_pvp_steam_gentleman","new_pvp_steam_stove","new_pvp_teleport_left","new_pvp_tomb_raiser","new_pvp_tutorial","new_pvp_tutorial_armor1","new_pvp_tutorial_armor2","new_pvp_tutorial_gargantuar","new_pvp_west_bull","new_pvp_west_bullrider","new_pvp_zombie_explodenut","new_pvp_zombie_gatlingpea","new_pvp_zombie_jalapeno","new_pvp_zombie_snowpea","newspaper_veteran","nutcracker","nutcracker_gargantuar","nutcracker_gargantuar_white","parkour","parkour_armor1","parkour_armor2","parkour_flag","parkour_gargantuar","parkour_imp","parkour_runner","pelican","pharaoh","piano","pirate","pirate_armor1","pirate_armor2","pirate_armor4","pirate_barrel","pirate_captain","pirate_captain_parrot","pirate_flag","pirate_gargantuar","pirate_gargantuar_danger","pirate_imp","plantwars_IceYearMonster","plantwars_bumpercar_elite","plantwars_iceage_chief_elite","plantwars_iceage_hunter_elite","plantwars_iceage_weaselhoarder_elite","plantwars_mirror_queen_phase3","plushie_cart","pogo","poison_gum","pole_vaulting","pole_vaulting_feastivus","poncho","poncho_no_plate","poncho_plate","poseidon_assistant","priest","prospector","pumpkin_house_ghost","pumpkin_knight","pumpkin_knight_ghost","pumpkin_necromancer","pumpkin_scarecrow_bird","pvp_cannon","pvp_change","pvp_chicken","pvp_chicken_farmer","pvp_dead","pvp_football_mech","pvp_gargantuar","pvp_hammer","pvp_imp","pvp_monk_drink","pvp_nurse","pvp_pirate_captain","pvp_seagull","pvp_shadowimp","pvp_wizard","pvpskill_aid","pvpskill_bomb","pvpskill_invisible","pvpskill_rage","pvpskill_sleep","pvpskill_zombiefood","pvz1_bungee","qin_jingke","qin_jingke_ghost","qin_jingke_ghost_spirit","qin_mystic_formation_defense","qin_mystic_formation_summon","qin_shield_almanac","qin_shield_pair","qin_shield_segment","qin_shield_triad","qin_taoist","qin_terracotta_mid","qin_terracotta_small","ra","radiated_large","radiated_mid","radiated_small","renai_antonio","renai_armor1","renai_armor2","renai_armor4","renai_ballet","renai_ballet_imp","renai_ballet_mid","renai_carver","renai_flag","renai_gargantuar","renai_gargantuar_danger","renai_gliding","renai_hamlet","renai_hamlet_dangerroom","renai_juliet","renai_juliet_dangerroom","renai_juliet_memo1","renai_perfumer","renai_romeo","renai_romeo_dangerroom","renai_romeo_memo1","renai_sherlock","renai_sherlock_dangerroom","renai_toxicwater","renai_worker","roman","roman_armor1","roman_armor2","roman_armor3","roman_armor4","roman_ballista","roman_ballista_memo2","roman_ballista_no42","roman_flag","roman_gargantuar","roman_healer","roman_hotrodicus_boss","roman_hotrodicus_boss_uncharted_hard","roman_imp","roman_medusa","roman_segment","roman_shield_almanac","roman_shield_pair","roman_shield_top","roman_shield_triad","santa","seagull","seaurchinpitcher","silverkey_gargantuar","skycity","skycity_armor1","skycity_armor2","skycity_armor3","skycity_armor4","skycity_battleplane","skycity_electric","skycity_flag","skycity_gargantuar","skycity_ggtimp","skycity_protector","skycity_twinsplane","sled","sled_armor","sled_armor_punk","sled_punk","slimes","slimes_gargantuar","slimes_gargantuar_no42","snow_ball","snow_ballroller","snow_modern_gargantuar","solarsage_enlightened","solarsage_enlightened_advanced","soudache_d1_n12_weaselhoarder_elite","soudache_d1_n18_electric_elite","soudache_d1_n6_hunter_elite","soudache_d2_n12_electric_elite","soudache_d2_n18_chief_elite","soudache_d2_n6_weaselhoarder_elite","soudache_d3_n12_healer_elite","soudache_d3_n18_wizard_elite","soudache_d3_n6_electric_elite","soudache_d4_n12_wizard_elite","soudache_d4_n18_ballista_elite","soudache_d4_n6_chief_elite","special_bungee","sportzball_buckethead","sportzball_gargantuar","sportzball_imp","sportzball_wizard","spring","spring_armor1","spring_armor2","spring_camel_manyhump","spring_camel_onehump","spring_camel_segment","spring_camel_twohump","spring_flag","spring_gargantuar","spring_gargantuar_af","spring_imp","spring_imp_af","spring_poncho","spring_wizard","steam_armor1","steam_armor2","steam_armor4","steam_coal_miner","steam_flag","steam_gargantuar","steam_gargantuar_danger","steam_gentleman","steam_imp","steam_stove","steam_worker","summer_armor1","summer_armor2","summer_basic","summer_bug","summer_bug_armor1","summer_bug_armor2","summer_flag","summer_gargantuar","summer_imp","super_devils_alien_gargantuar","supernova_gargantuar_gemini","swashbuckler","teleport_left","teleport_left_beacon","teleport_right","teleport_right_beacon","time_stop","tomb_raiser","treasureyeti","treasureyeti_egypt","treasureyeti_sp","trench_coat_imps","turkeypult_basic","turkeypult_turkzilla","turkeypult_turkzilla_avatar","turkeypult_turkzilla_lv5","tutorial","tutorial_armor1","tutorial_armor2","tutorial_armor4","tutorial_flag","tutorial_gargantuar","tutorial_gargantuar_danger","tutorial_imp","uncharted_cannon","uncharted_crystalskull","uncharted_gentleman","uncharted_glitter","uncharted_miner","uncharted_needforspeed_gargantuar","uncharted_qigong","universe_uncharted_allstar","universe_uncharted_armor1","universe_uncharted_armor2","universe_uncharted_chicken","universe_uncharted_doctor","universe_uncharted_gargantuar_basic","universe_uncharted_heian_akinndo","universe_uncharted_iceage_weasel","universe_uncharted_juggler","universe_uncharted_kongfu_selfexplode","universe_uncharted_lostcity_excavator","universe_uncharted_lostcity_jane","universe_uncharted_mini_gargantuar","universe_uncharted_modern_newspaper","universe_uncharted_pharaoh","universe_uncharted_prospector","universe_uncharted_ra","vase_gargantuar","wave_airbubble","wave_elecshieldgenerator","wealth_god","west_bull","west_bull_veteran","west_bullrider","whackzombie_tutorial","whackzombie_tutorial_armor1","whackzombie_tutorial_armor2","witch","yeti","zcorp","zcorp_armor1","zcorp_armor2","zcorp_armor4","zcorp_consultant","zcorp_fem","zcorp_fem_armor1","zcorp_fem_armor2","zcorp_fem_armor4","zcorp_flag","zcorp_gargantuar","zcorp_helpdesk","zcorp_imp","zcorp_racer","zcorp_racer_chair","zmech_missle","zombie_Camps","zombie_cosmic_imp","zombie_cosmic_imp_bubble","zombie_cosmic_imp_bubblegun","zombie_cosmic_imp_corporate","zombie_cosmic_imp_toycar","zombie_explodenut","zombie_gatlingpea","zombie_gatlingpea_electric","zombie_gatlingpea_fire","zombie_gatlingpea_ice","zombie_jalapeno","zombie_moneytree","zombie_moon_blade","zombie_moon_illusionist","zombie_pumpkin","zombie_pumpkin_imp","zombie_pumpkin_wizard","zombie_pumpkin_wizard_imp","zombie_snow_maker","zombie_snowman","zombie_snowpea","zombie_statue","zombie_sunflower","zombie_supernova_gargantuar","zombie_supernova_gargantuar_beacon","zombie_supernova_imp","zombie_target_archmage","zombie_target_arrow_blue","zombie_target_arrow_purple","zombie_target_arrow_yellow","zombie_target_bottle","zombie_target_gargantuar","zombie_target_wizard","zombie_towerdefend_boss","zombie_towerdefend_bucket","zombie_towerdefend_gargantuar","zombie_towerdefend_helmet","zombie_towerdefend_jester","zombie_towerdefend_knight","zombie_towerdefend_normal","zombie_towerdefend_wizard","zombie_towerdefend_wolf_fire","zombie_towerdefend_wolf_imp","zombie_van","zombie_werewolf","zombie_werewolf_wolf","zombie_yearmonster","zombie_zoybeanpodgatlingpea","zomboss_qinshihuang","zomboss_qinshihuang_dangerroom","zomboss_qinshihuang_ghost","zomboss_qinshihuang_hard","zomboss_teamboss","zombossmech_SummerEvent_easyBeach","zombossmech_SummerEvent_hardBeach","zombossmech_SummerEvent_legendBeach","zombossmech_beach","zombossmech_beach_12th","zombossmech_beach_rift","zombossmech_beach_vacation","zombossmech_cowboy","zombossmech_cowboy_12th","zombossmech_cowboy_rift","zombossmech_cowboy_vacation","zombossmech_dark","zombossmech_dark_12th","zombossmech_dark_TimeTravel_easy","zombossmech_dark_TimeTravel_hard","zombossmech_dark_TimeTravel_normal","zombossmech_dark_rift","zombossmech_dark_vacation","zombossmech_dino","zombossmech_dino_12th","zombossmech_dino_TimeTravel_easy","zombossmech_dino_TimeTravel_hard","zombossmech_dino_TimeTravel_normal","zombossmech_dino_rift","zombossmech_dino_vacation","zombossmech_egypt","zombossmech_egypt_12th","zombossmech_egypt_TEST","zombossmech_egypt_rift","zombossmech_egypt_vacation","zombossmech_eighties","zombossmech_eighties_12th","zombossmech_eighties_TimeTravel_easy","zombossmech_eighties_TimeTravel_hard","zombossmech_eighties_TimeTravel_normal","zombossmech_eighties_vacation","zombossmech_future","zombossmech_future_12th","zombossmech_future_TimeTravel_easy","zombossmech_future_TimeTravel_hard","zombossmech_future_TimeTravel_normal","zombossmech_future_rift","zombossmech_future_vacation","zombossmech_hot_rodicus","zombossmech_hydra","zombossmech_hydra_12th","zombossmech_hydra_hard","zombossmech_hydra_head1","zombossmech_hydra_head12th_L","zombossmech_hydra_head12th_R","zombossmech_hydra_head2","zombossmech_hydra_normal","zombossmech_iceage","zombossmech_iceage_12th","zombossmech_iceage_TimeTravel_easy","zombossmech_iceage_TimeTravel_hard","zombossmech_iceage_TimeTravel_normal","zombossmech_iceage_eliminate","zombossmech_iceage_rift","zombossmech_iceage_vacation","zombossmech_lostcity","zombossmech_lostcity_12th","zombossmech_lostcity_TimeTravel_easy","zombossmech_lostcity_TimeTravel_hard","zombossmech_lostcity_TimeTravel_normal","zombossmech_lostcity_rift","zombossmech_lostcity_vacation","zombossmech_modern_beach","zombossmech_modern_cowboy","zombossmech_modern_dark","zombossmech_modern_dino","zombossmech_modern_egypt","zombossmech_modern_eighties","zombossmech_modern_future","zombossmech_modern_iceage","zombossmech_modern_lostcity","zombossmech_modern_pirate","zombossmech_pirate","zombossmech_pirate_12th","zombossmech_pirate_rift","zombossmech_pirate_vacation","zombossmech_pvz1_robot_1","zombossmech_pvz1_robot_10","zombossmech_pvz1_robot_1_vacation","zombossmech_pvz1_robot_2","zombossmech_pvz1_robot_3","zombossmech_pvz1_robot_4","zombossmech_pvz1_robot_5","zombossmech_pvz1_robot_6","zombossmech_pvz1_robot_7","zombossmech_pvz1_robot_8","zombossmech_pvz1_robot_9","zombossmech_pvz1_robot_hard","zombossmech_pvz1_robot_normal","zombossmech_renai","zombossmech_renai_12th","zombossmech_renai_dangerroom_1","zombossmech_renai_dangerroom_2","zombossmech_renai_dangerroom_3","zombossmech_skycity","zombossmech_skycity_12th","zombossmech_skycity_TimeTravel_easy","zombossmech_skycity_TimeTravel_hard","zombossmech_skycity_TimeTravel_normal","zombossmech_skycity_vacation","zombossmech_steam","zombossmech_steam_12th","zombossmech_steam_rift","zoybeanpod_armor1","zoybeanpod_armor2","zoybeanpod_basic","zoybeanpod_gargantuar","zoybeanpod_gargantuar2"];
+const GRIDITEM_CODES=["BesiegeBox","BesiegeGuide","Coal","CoalCart","FrozenChillyPepper","FrozenIcebloom","PipelineEnd","PipelineStart","PlantCrackerflowerAvatar","Pufferfish","ScreenDoor","Seaurchin","SmokeManhole","Swordfish","Trident_water","WaterHole","acid","aircraft","airship","all_star","aloes_ice_water_mist","aloes_water_mist","apsarlotus_cloud","apsarlotus_cloud_plantfood","apsarlotus_cloud_plantfood_avatar","armrack","artifact_bowling_jackfruit","artifact_silverkey_gate","artifact_timespeedup","artifact_timestop","artifact_tornado","artifact_weathermonkey","atlantis_shell","backpack","ball","barrelempty","barrelmoster","barrelpowder","barrier","beanchemist_smoke","bonfire","boulder_trap_falling_forward","boulder_trap_falling_forward_memo","bowling_jackfruit","brain","bronze","bubbleacid","buduhbutter","bufftile_attack","bufftile_memo","bufftile_shield","bufftile_speed","burnbutter","butter","butterblock","camps_bag","card_game_barrelmoster","card_game_barrelpowder","card_game_gargantuar_tent","card_game_heavy_shield","card_game_ninja_tent","card_game_poison_apple_puree","card_game_tower_archmage","card_game_tower_barrel","card_game_tower_cannon","card_game_tower_chicken_farmer","card_game_tower_flag","card_game_tower_mech_football","card_game_tower_mirror_queen","card_game_tower_wind","card_game_zombie_archmage","card_game_zombie_barrel","card_game_zombie_cannon","card_game_zombie_chicken_farmer","card_game_zombie_flag","card_game_zombie_mech_football","card_game_zombie_mirror_queen","card_game_zombie_mirror_queen_mirror","card_game_zombie_wind","cardgame_firewall","cardgame_gravestoneZombieDeathSpawner","cardgame_gravestoneZombieTimeSpawner_chicken","cardgame_gravestoneZombieTimeSpawner_chicken_enemy","cardgame_gravestoneZombieTimeSpawner_enemy_memo","cardgame_gravestoneZombieTimeSpawner_memo","cardgame_gravestoneZombieTimeSpawner_normal","cardgame_gravestoneZombieTimeSpawner_shooter","cardgame_gravestone_staff","cardgame_magic_mirror","cardgame_missile_leader","cardgame_protectorshieldsegment","cavalrygun","christmas_protect","cleaner","coal_steam","coal_steam_zomboss","coal_truck","cosmicnut_blackhole","cosmoss","crater","crater_timed","crater_timed_memo","curling_icelane","curlingitem_big","curlingitem_small","dark_wizard_silent_hole","davecup_zombietarget_squid","death_hole","defend_grid","devils_slime","dinoegg_bronto","dinoegg_ptero","dinoegg_tyranno","dinoegg_zomshell","dragon_fruit_lava","dumpling","dumpling_memo","dusklobberflower","dusklobberflowerAvatar","duskseed","egretflower_bomb","egretflower_fire","eightiesarcadecabinet","eightiesarcadecabinet_memo","electric_field","electric_tile","eliminate_shield","enchantment_defence","enchantment_summon","energyGrid","fairy_tale_fog_lvl1","fairy_tale_fog_lvl2","fairy_tale_fog_lvl3","fake_mold","fat_weasel","field","firecracker","firecrackerflower","fireshroom_magma","flame","flame_spreader_trap","flame_trail","flowerpot","frozen_grid","futureclone","futureshift","ghost_mist","ghostfire","ghostfire1","gingle_Childrensdaygargantuar","gingle_PumpkinScarecrow","gingle_atlantis_zombie","gingle_barrier","gingle_cake_tank","gingle_cake_zombie","gingle_drunkard","gingle_egypt_sarcophagus_birthday","gingle_fatdive","gingle_figure_skating","gingle_giant_hermit_crab","gingle_giantchicken","gingle_jack_box_zombie","gingle_jane","gingle_juggler","gingle_king","gingle_liondance","gingle_soldier","gingle_summon","gingle_toycar","gingle_wizard","gladiator_fence_bottom","gladiator_fence_end","gladiator_fence_top","gladiator_lava_tile","gladiator_plant_tile","gladiator_trophy","gliding","glidingair","goldmagnet_level5_coin","goldtile","goldtile_memo","gourdFire","gravestonePlantfoodOnDestruction","gravestoneShortcut","gravestoneSunOnDestruction","gravestoneSunOnDestruction_memo","gravestoneZombieOnDestruction","gravestoneZombieTimeSpawner","gravestone_battlez_sun","gravestone_dark","gravestone_egypt","gravestone_egypt_memo","gravestone_heian","gravestone_moon_illusionist","gravestone_renai","gravestone_shovelplant","gravestone_steam","gravestone_theme","gravestone_tutorial","gridFireWall","gridIceHole","gridItem_sushi","gridJackFruit","griditem_artifact_blackhole","griditem_artifact_blackhole_tile","griditem_artifact_magichat","griditem_cthulhuactinia_tentacle","griditem_cthulhuactinia_tentacle_artifact","griditem_devilsegg","griditem_minishroom_tentacle","groundlava","guitar_grid_audio","gulliver_tunnel","hanabi","hard_candy","heavy_shield","heian_box_levelup","heian_box_plantfood","heian_box_seedpacket","heian_box_sun","holoshield","hotRodicusFireWallBlue","hotRodicusFireWallRed","hotdate_fire","house_1","house_2","house_3","hydra_fog","hydra_grid_mirror1","hydra_grid_mirror2","hydra_grid_mirror3","hydrocotyledrummer_effect","ice_trap","iceage_walrusstatue","icelotus_dropwater","icepit","icy_fence","jade_seal","king_of_huangmei_race_bag","kongming_lantern","ladder","ladder_festival","land_of_frost","largebubbleacid","lava","leaf","lightningrod","lilypad","littlebutterblock","living_armor_left","living_armor_right","lollipops","lunar_mine_collector_cross","lunar_mine_collector_line","lunar_mine_collector_ring","lunar_mine_ore","lunar_mine_ore_fragile","lunar_mine_ore_fragile_plantfood","lunar_mine_ore_hardened_core","lunar_mine_ore_hardened_shell","lunar_mine_ore_hardened_shell_moon13_start","lunar_mine_ore_radiation","lunar_mine_vein","lunar_mine_vein_fragile","lunar_mine_vein_fragile_plantfood","lunar_mine_vein_hardened","lunar_mine_vein_radiation","magic_mirror","magic_mirror_1","magic_mirror_2","magic_mirror_3","maze_statue","mechanismplank","meteor","mid_snowball","mole","moltenpool","monotropa_snowman","monotropa_snowman_christmas","moon_ending_generator","moonflowershield","mucus","nagasalak_puffer","nagasalak_vortex","obstacle","oil","olive_oil","olive_oil_fire","parallel_2","parallel_3","perfumer_poison_mist","periplocaCalophyllafoggrid","piggy_bank_copper","piggy_bank_gold","piggy_bank_sliver","plank","plantPotAnimation","planted_platform","plantfoodbutter","plantfoodsap","plantfoodslime","plantpot","plantshallowpuddle","planttarget_iceblock","planttarget_papered","planttarget_sauce","planttarget_somke","planttarget_squid","poison_apple_puree","poison_mist","poison_tile","poisongas","potionpoisonpile","powertile_alpha","powertile_beta","powertile_delta","powertile_epsilon","powertile_gamma","printer","printer_small_paper","protectorshield","protectorshieldsegment","protectorshieldsegment_alpha","protectorshieldsegment_wavegenerator","puddle","puddle1","pumpkin_house","pumpkin_scarecrow","pvz1Passage","pvz1grid","radiation","radiation_meteor_ore","radiation_polluted_tile","radiation_warning","railcart","railcart_cowboy","railcart_egypt","railcart_future","railcart_pirate","railcart_worldcup","rambutan_icy","rapeflower_fire","recovery_field","renai_merchant_of_venice_wallet","renai_roller","renai_statue_zombie1","renai_statue_zombie1_half","renai_statue_zombie_armor1","renai_statue_zombie_armor1_half","renai_statue_zombie_armor2","renai_statue_zombie_armor2_half","renai_statue_zombie_carver","renai_statue_zombie_perfumer","renai_statue_zombie_perfumer_half","renai_tile_left","renai_tile_right","renai_zomboss_statue_zombie1_half","rift_theme_plant_seed","rocket_landing","romanHotRodicusFireWallBlue","romanHotRodicusFireWallRed","roman_eagle_flag","roman_eagle_flag_gold_chicken","roman_healer_staff","running_subway_coin","running_subway_obstacle","running_subway_test1","santa_present","sap","schoolbus_normal","schoolbus_special","score_2x_tile","score_3x_tile","score_5x_tile","shadowpeashooter_blackhole","shadowvanilla_hurricane","shadowvanilla_shadowenergy","shadowvanilla_whirlpool","skate_griditem","slider_down","slider_down_modern","slider_up","slider_up_modern","slime","small_snowball","snack","snakeblock","snowball","soudache_gravestone","soudache_resource","soudache_resource_point","soudache_spore","speaker","speaker_bass","speaker_zomboss","spear_rain","sportzball","startspeedup","steam_train","storm","strawburst_jam","submarine","summerfireworks","sun_tile","sunflower_plushie","sunseed","sunseed1","sunspore","surfboard","surprise_box","sword","tangyuan","team_boss_firework","team_boss_gold","team_boss_gold_overload","teleport_beacon","tent","terracottaArmy","thorns","tiny_lava","training_snow","tristerAphyllusMist","turkey","uncharted_haystack","van_mist","vase","venom","vertical_1","vertical_2","whack_puddle","wisp","wisp_avatar","wizard_crucible","yuanbao","zen_aloes_tile","zombie_bound_tile","zombie_changer","zombie_changer_memo","zombie_festival_tent","zombie_mirror_queen_mirror","zombie_tent","zombieportal_IceYearMonster","zombieportal_beach","zombieportal_boss_Kongfu","zombieportal_boss_Modern","zombieportal_boss_beach","zombieportal_boss_dark","zombieportal_boss_dino","zombieportal_boss_egypt","zombieportal_boss_eighties","zombieportal_boss_future","zombieportal_boss_iceage","zombieportal_boss_lostcity","zombieportal_boss_pirate","zombieportal_boss_skycity","zombieportal_boss_west","zombieportal_bumpercar_elite","zombieportal_dangerroom_Kongfu","zombieportal_dangerroom_Modern","zombieportal_dangerroom_beach","zombieportal_dangerroom_dark","zombieportal_dangerroom_dino","zombieportal_dangerroom_egypt","zombieportal_dangerroom_eighties","zombieportal_dangerroom_future","zombieportal_dangerroom_iceage","zombieportal_dangerroom_lostcity","zombieportal_dangerroom_pirate","zombieportal_dangerroom_skycity","zombieportal_dangerroom_west","zombieportal_dark","zombieportal_dark_king_elite","zombieportal_dark_wizard_elite","zombieportal_dino","zombieportal_egypt","zombieportal_egypt_2","zombieportal_eighties","zombieportal_elite_roman_ballista","zombieportal_elite_roman_healer","zombieportal_future","zombieportal_future_2","zombieportal_iceage","zombieportal_iceage_chief_elite","zombieportal_iceage_hunter_elite","zombieportal_iceage_weaselhoarder_elite","zombieportal_lostcity","zombieportal_memo","zombieportal_pirate","zombieportal_plantwars_IceYearMonster","zombieportal_plantwars_bumpercar_elite","zombieportal_plantwars_iceage_chief_elite","zombieportal_plantwars_iceage_hunter_elite","zombieportal_plantwars_iceage_weaselhoarder_elite","zombieportal_plantwars_mirror_queen_phase3","zombieportal_protector","zombieportal_pumpkin_knight","zombieportal_pvz1_A","zombieportal_pvz1_B","zombieportal_pvz1_C","zombieportal_pvz1_Slime","zombieportal_pvz1_Uncharted","zombieportal_pvz1_Universe","zombieportal_pvz1_Zombotany","zombieportal_pvz1_elite_heian_onmyoji_hard","zombieportal_pvz1_elite_heian_onmyoji_normal","zombieportal_pvz1_elite_roman_ballista_hard","zombieportal_pvz1_elite_roman_ballista_normal","zombieportal_pvz1_elite_roman_healer_hard","zombieportal_pvz1_elite_roman_healer_normal","zombieportal_pvz1_elite_skycity_electric_hard","zombieportal_pvz1_elite_skycity_electric_normal","zombieportal_pvz1_renai_juliet2_hard","zombieportal_pvz1_renai_juliet_hard","zombieportal_pvz1_renai_romeo2_hard","zombieportal_pvz1_renai_romeo_hard","zombieportal_pvz1_renai_sherlock_hard","zombieportal_pvz1_tutorial","zombieportal_pvz1_tutorial2","zombieportal_west","zombiepotion_invisible","zombiepotion_memo","zombiepotion_poison","zombiepotion_speed","zombiepotion_toughness","zombietarget_birthday_present","zombietarget_iceblock","zombietarget_squid","zombietarget_stoneblock","zombietarget_stoneblock_imp","zombietarget_stoneblock_mid","zombietarget_stoneblock_small","zombietarget_stoneblock_special","zomboss_boulder_trap_falling_forward","zomboss_fire_element_ball","zomboss_ice_element_ball","zomboss_iceage_glacier_block","zomboss_robot_fire_ball","zomboss_robot_ice_ball","zomboss_soulfire_element_ball"];
+const STAGE_CODES=["AquariumStage","ArenaStage","AtlantisStage","AutumnEarlyStage","AutumnLateStage","BeachSnakeStage","BeachStage","Birthday9DaylightStage","BowlingStage","CardGameStage","ChildrenDayStage","DarkStage","DaveCupStage","DeepseaLandStage","DeepseaStage","DinoStage","EgyptStage","EightiesStage","FairyTaleStage","FrontLawnSpringStage","FrontLawnStage","FutureStage","HalloweenStage","HeianStage","IceageEliminateStage","IceageRiverCrossingStage","IceageStage","JourneyToTheWestStage","JoustStage","KongfuBossStage","KongfuStage","LostCityStage","ModernStage","MoonGrappleStage","MoonStage","NewPVPStage","NewYearDaylightStage","NewYearNightStage","NightStage","OverwhelmSnowModernStage","OverwhelmSnowNightStage","OverwhelmSnowRoofStage","OverwhelmStage","PirateStage","PlantWarsStage","PoolDaylightStage","PoolNightStage","RenaiStage","RiftStage","RoofNightStage","RoofStage","RunningNormalStage","RunningSubwayStage","SkycityFishingStage","SkycityPooyanStage","SkycityStage","SkycityTestStage","SnowModernStage","SnowNightStage","SnowRoofStage","SoccerStage","SouDaCheStage","SpringDaylightStage","SpringNightStage","SteamStage","SummerDaylightStage","SummerNightStage","TeamBossStage","TheatreDarkStage","TutorialStage","TwisterStage","UnchartedAnniversaryStage","UnchartedArbordayStage","UnchartedIceageStage","UnchartedMausoleum2Stage","UnchartedMausoleumBoss2Stage","UnchartedMausoleumBossStage","UnchartedMausoleumStage","UnchartedNeedforspeedStage","UnchartedNo42UniverseStage","UnchartedRomaStage","VacationDarkStage","VacationEgyptStage","VacationFutureStage","VacationKongfuBossStage","VacationLostCityStage","VacationPirateStage","VacationWestStage","WestStage","WhackAMoleStage","ZCorpStage"];
+const MOWER_CODES=["BeachMowers","BrainMowers","ChristmasMowers","DarkMowers","DinoMowers","EgyptMowers","EightiesMowers","EightiesZombossMowers","FairyTaleMowers","FrontLawnMowers","FutureMowers","HalloweenMowers","HeianMowers","IceageMowers","IceageZombossMowers","KongFuMowers","LostCityMowers","MausoleumMowers","ModernMowers","MoonMowers","PirateMowers","QinGhostMowers","RenaiMowers","RomanMowers","RomanMowers2","RunningSubwayMowers","SaveMowers","SteamMowers","WestMowers","ZCorpMowers"];
+const PLANT_RU={"peashooter":"Горохострел","sunflower":"Подсолнух","cherry_bomb":"Вишнёвая бомба","wallnut":"Стенорех","tallnut":"Высокий стенорех","potatomine":"Картофельная мина","snowpea":"Морозный горох","firepeashooter":"Огненный горохострел","electricpeashooter":"Электрогорохострел","gatlingpea":"Пулемётный горохострел","repeater":"Двухзарядный горохострел","threepeater":"Трёхзарядный горохострел","chomper":"Чавун","puffshroom":"Пуф-шрум","sunshroom":"Солнечный гриб","fumeshroom":"Дымовой гриб","hypnoshroom":"Гипно-гриб","magnetshroom":"Магнит-гриб","scaredyshroom":"Трусливый гриб","doomshroom":"Гриб-судьба","sporeshroom":"Споровый гриб","iceshroom":"Ледяной гриб","fireshroom":"Огненный гриб","powerlily":"Цветок силы","squash":"Кабачок","gravebuster":"Разрушитель могил","spikeweed":"Колючка","spikerock":"Камняягодник","torchwood":"Факеловое дерево","coffeebean":"Кофейные зёрна","garlic":"Чеснок","umbrellaleaf":"Зонтичный лист","tanglekelp":"Путаница","starfruit":"Звездоцвет","moonflower":"Луноцвет","cactus":"Кактус","blover":"Одуванчик","cabbagepult":"Капустомёт","melonpult":"Арбузомёт","wintermelon":"Зимний арбузомёт","kernelpult":"Кукурузомёт","pepperpult":"Перецомёт","banana":"Банан","bowlingbulb":"Боулинг-луковица","intensivecarrot":"Морковь-реаниматор","celerystalker":"Сельдерей-охотник","phatbeet":"Сочная свёкла","ultomato":"Солнечный томат","homingthistle":"Самонаводящийся чертополох","lavaguava":"Лавовая гуава","electricblueberry":"Электроголубика","grapeshot":"Виноградная картечь","toadstool":"Жабник","hurrikale":"Ураган","wasabiwhip":"Васаби-плеть","coldsnapdragon":"Холодная львиная пасть","applemortar":"Яблочный миномёт","goldbloom":"Золотой цветок","caulipower":"Цветная капуста","sweetpotato":"Батат","redstinger":"Красный жалоцвет","peanut":"Горохоорех","electriccurrant":"Электросмородина","flowerpot":"Цветочный горшок","primalpeashooter":"Первобытный горохострел","primalwallnut":"Первобытный стенорех","primalsunflower":"Первобытный подсолнух","springbean":"Пружинная фасоль","peapod":"Гороховый стручок","hotpotato":"Горячий картофель"};
+const ZOMBIE_RU={"tutorial":"Обычный зомби","tutorial_armor1":"Конусоголовый","tutorial_armor2":"Ведроголовый","tutorial_armor4":"Флагоголовый","tutorial_gargantuar":"Гаргантюа","tutorial_imp":"Чертёнок","mummy":"Мумия","mummy_armor1":"Мумия с конусом","mummy_armor2":"Мумия с ведром","mummy_armor4":"Мумия-флаг","pharaoh":"Фараон","explorer":"Исследователь","explorer_veteran":"Исследователь-ветеран","pirate":"Пират","pirate_armor1":"Пират с конусом","pirate_armor2":"Пират с ведром","pirate_captain":"Капитан пиратов","pirate_gargantuar":"Пиратский гаргантюа","cowboy":"Ковбой","cowboy_armor1":"Ковбой с конусом","cowboy_armor2":"Ковбой с ведром","west_bull":"Бык","cowboy_gargantuar":"Ковбойский гаргантюа","chicken_farmer":"Куриный фермер","kongfu_basic":"Зомби кунг-фу","kongfu_basic_armor1":"Кунг-фу: конус","kongfu_basic_armor2":"Кунг-фу: ведро","kongfu_gong":"Зомби с гонгом","kongfu_hammer":"Зомби с молотом","future":"Зомби будущего","future_armor1":"Будущее: конус","future_armor2":"Будущее: ведро","future_jetpack":"Реактивный ранец","future_jetpack_disco":"Диско-трон 3000","future_protector":"Защитник будущего","future_gargantuar":"Гаргантюа будущего","zcorp_imp":"ZCorp чертёнок","dark":"Тёмный зомби","dark_armor1":"Тёмный: конус","dark_armor2":"Тёмный: ведро","dark_wizard":"Волшебник Тьмы","dark_juggler":"Жонглёр Тьмы","dark_imp":"Чертёнок Тьмы","dark_gargantuar":"Тёмный гаргантюа","beach":"Пляжный зомби","beach_armor1":"Пляж: конус","beach_armor2":"Пляж: ведро","beach_snorkel":"Зомби с трубкой","beach_surfer":"Сёрфер","beach_octopus":"Осьминог-дрон","beach_gargantuar":"Пляжный гаргантюа","iceage":"Ледниковый зомби","iceage_armor1":"Лёд: конус","iceage_armor2":"Лёд: ведро","iceage_troglobite":"Троглобит","iceage_hunter":"Охотник","iceage_walrus":"Морж","yeti":"Йети","iceage_gargantuar":"Ледяной гаргантюа","skycity":"Зомби Небесного города","skycity_armor1":"Небесный: конус","skycity_armor2":"Небесный: ведро","skycity_electric":"Электрический зомби","skycity_gargantuar":"Небесный гаргантюа","lostcity":"Зомби Затерянного города","lostcity_armor1":"Затерянный: конус","lostcity_armor2":"Затерянный: ведро","lostcity_excavator":"Экскаватор","lostcity_relichunter":"Охотник за реликвиями","lostcity_impporter":"Носитель чертёнка","lostcity_gargantuar":"Гаргантюа Затерянного города","eighties":"Неон-зомби","eighties_armor1":"Неон: конус","eighties_armor2":"Неон: ведро","eighties_punk":"Панк","eighties_glitter":"Глиттер","eighties_mc":"MC Zom-B","eighties_breakdancer":"Брейкдансер","eighties_arcade":"Аркадный","eighties_boombox":"Бумбокс","eighties_gargantuar":"Неоновый гаргантюа","dino":"Юрский зомби","dino_armor1":"Юрский: конус","dino_armor2":"Юрский: ведро","dino_bully":"Юрский громила","dino_gargantuar":"Юрский гаргантюа","dino_imp":"Юрский чертёнок","modern_newspaper":"Газетчик","modern_allstar":"Всезвезда","modern_superfanimp":"Суперфанат-чертёнок","modern_balloon":"Воздушный шар","modern_miner":"Шахтёр","roman":"Римский зомби","roman_armor1":"Римский: конус","roman_armor2":"Римский: ведро","roman_healer":"Римский целитель","roman_ballista":"Римская баллията","roman_gargantuar":"Римский гаргантюа","renai_armor1":"Ренессанс: конус","renai_armor2":"Ренессанс: ведро","renai_romeo":"Ромео","renai_juliet":"Джульетта","chicken":"Курица","treasureyeti":"Сокровищный йети"};
+const GRIDITEM_RU={"goldtile":"Золотая плитка","lilypad":"Кувшинка","crater":"Кратер","gravestone_egypt":"Могила Египта","gravestone_dark":"Могила Тьмы","gravestoneSunOnDestruction":"Могила с солнцем","gravestonePlantfoodOnDestruction":"Могила с удобрением","slider_down":"Слайд вниз","slider_up":"Слайд вверх","plank":"Доска","ice_trap":"Ледяная ловушка","icepit":"Ледяная яма","gridIceHole":"Ледяная дыра","zombieportal_egypt":"Портал Египта","zombieportal_pirate":"Портал Пиратства","zombieportal_west":"Портал Дикого Запада","zombieportal_future":"Портал Будущего","zombieportal_dark":"Портал Тьмы","zombieportal_beach":"Портал Пляжа","zombieportal_iceage":"Портал Ледника","zombieportal_lostcity":"Портал Затерянного города","zombieportal_eighties":"Портал 80-х","zombieportal_dino":"Портал Юрского периода"};
+/* ============================================================
+  _lossless JSON/JSON5/JSONC parser + serializer
+  Preserves // and /* * / comments, trailing commas, and every
+  unknown field / object verbatim across import -> export.
+  ============================================================ */
+function parseStringAt(src, pos){
+  const q=src[pos]; let i=pos+1, out='';
+  while(i<src.length){
+    const c=src[i];
+    if(c===q) return {val:out, end:i+1};
+    if(c==='\\'){
+      i++; const e=src[i++];
+      if(e==='n') out+='\n'; else if(e==='t') out+='\t'; else if(e==='r') out+='\r';
+      else if(e==='b') out+='\b'; else if(e==='f') out+='\f'; else if(e==='u'){ out+=String.fromCharCode(parseInt(src.substr(i,4),16)); i+=4; }
+      else out+=e;
+    } else out+=c;
+    i++;
+  }
+  throw new Error('Незакрытая строка в JSON');
+}
+function parseLossless(src){
+  let i=0; const n=src.length;
+  function trivia(collect){
+    while(i<n){
+      const c=src[i];
+      if(/\s/.test(c)){ i++; continue; }
+      if(c==='/'&&src[i+1]==='/'){
+        const s=i; while(i<n&&src[i]!=='\n') i++;
+        collect.push(src.slice(s,i)); continue;
+      }
+      if(c==='/'&&src[i+1]==='*'){
+        const s=i; i+=2; while(i<n&&!(src[i]==='*'&&src[i+1]==='/')) i++;
+        i=Math.min(n,i+2); collect.push(src.slice(s,i)); continue;
+      }
+      break;
+    }
+  }
+  function value(){
+    const leading=[]; trivia(leading);
+    let node;
+    const c=src[i];
+    if(c==='{') node=obj();
+    else if(c==='[') node=arr();
+    else if(c==='"'||c==="'"){ const s=parseStringAt(src,i); node={t:'lit',raw:JSON.stringify(s.val)}; i=s.end; }
+    else {
+      const s=i;
+      while(i<n&&!/[\s,\}\]]/.test(src[i])) i++;
+      node={t:'lit',raw:src.slice(s,i)};
+    }
+    const inline=[]; trivia(inline);
+    return {node,leading,inline};
+  }
+  function obj(){
+    i++; const node={t:'obj',entries:[],closedComments:[]};
+    while(i<n){
+      const leading=[]; trivia(leading);
+      if(src[i]==='}'){ node.closedComments=leading; i++; return node; }
+      if(src[i]===','){ i++; continue; }
+      let key;
+      if(src[i]==='"'||src[i]==="'"){ const s=parseStringAt(src,i); key=s.val; i=s.end; }
+      else { const s=i; while(i<n&&src[i]!==':') i++; key=src.slice(s,i).trim(); }
+      const dummy=[]; trivia(dummy); leading.push(...dummy);
+      if(src[i]===':') i++;
+      const v=value();
+      let comma=false;
+      if(src[i]===','){ comma=true; i++; }
+      node.entries.push({key,leading,valueLeading:v.leading,value:v.node,inline:v.inline,comma});
+      if(!comma&&src[i]!=='}') { /* tolerate missing comma */ }
+    }
+    throw new Error('Незакрытый объект в JSON');
+  }
+  function arr(){
+    i++; const node={t:'arr',items:[],closedComments:[]};
+    while(i<n){
+      const cc=[]; trivia(cc);
+      if(src[i]===']'){ node.closedComments=cc; i++; return node; }
+      if(src[i]===','){ i++; continue; }
+      const v=value();
+      let comma=false;
+      if(src[i]===','){ comma=true; i++; }
+      node.items.push({leading:cc.concat(v.leading),value:v.node,inline:v.inline,comma});
+    }
+    throw new Error('Незакрытый массив в JSON');
+  }
+  const head=[]; trivia(head);
+  const root=value();
+  const foot=[]; trivia(foot);
+  return {root:root.node,head,foot};
+}
+function emitCommentLines(arr,ind){
+  return arr.map(c=>'  '.repeat(ind)+c+'\n').join('');
+}
+function stringifyLossless(doc){
+  function emit(node,ind){
+    if(node.t==='obj'){
+      if(!node.entries.length&&!node.closedComments.length) return '{}';
+      let s='{\n';
+      node.entries.forEach((e,idx,all)=>{
+        s+=emitCommentLines(e.leading,ind+1);
+        s+=emitCommentLines(e.valueLeading,ind+1);
+        s+='  '.repeat(ind+1)+JSON.stringify(e.key)+': '+emit(e.value,ind+1);
+        if(e.inline.length) s+=' '+e.inline.join(' ');
+        const last=idx===all.length-1;
+        s+=((!last||e.comma)?',':'')+'\n';
+      });
+      s+=emitCommentLines(node.closedComments,ind+1);
+      s+='  '.repeat(ind)+'}';
+      return s;
+    }
+    if(node.t==='arr'){
+      if(!node.items.length&&!node.closedComments.length) return '[]';
+      let s='[\n';
+      node.items.forEach((e,idx,all)=>{
+        s+=emitCommentLines(e.leading,ind+1);
+        s+='  '.repeat(ind+1)+emit(e.value,ind+1);
+        if(e.inline.length) s+=' '+e.inline.join(' ');
+        const last=idx===all.length-1;
+        s+=((!last||e.comma)?',':'')+'\n';
+      });
+      s+=emitCommentLines(node.closedComments,ind+1);
+      s+='  '.repeat(ind)+']';
+      return s;
+    }
+    return node.raw;
+  }
+  return emitCommentLines(doc.head,0)+emit(doc.root,0)+'\n'+emitCommentLines(doc.foot,0);
+}
+function mk(v){
+  if(v===null||v===undefined) return {t:'lit',raw:'null'};
+  if(typeof v==='number'){ if(!Number.isFinite(v)) return {t:'lit',raw:'null'}; return {t:'lit',raw:String(v)}; }
+  if(typeof v==='string') return {t:'lit',raw:JSON.stringify(v)};
+  if(typeof v==='boolean') return {t:'lit',raw:String(v)};
+  if(Array.isArray(v)) return {t:'arr',items:v.map(x=>({leading:[],value:mk(x),inline:[],comma:false})),closedComments:[]};
+  return {t:'obj',entries:Object.keys(v).map(k=>({key:k,leading:[],valueLeading:[],value:mk(v[k]),inline:[],comma:false})),closedComments:[]};
+}
+function js(node){
+  if(!node) return undefined;
+  if(node.t==='obj'){ const o={}; for(const e of node.entries) o[e.key]=js(e.value); return o; }
+  if(node.t==='arr') return node.items.map(e=>js(e.value));
+  try{ return JSON.parse(node.raw); }catch(_){ return node.raw; }
+}
+function getF(o,k){ if(!o||o.t!=='obj') return undefined; const e=o.entries.find(x=>x.key===k); return e?js(e.value):undefined; }
+function getN(o,k){ if(!o||o.t!=='obj') return null; const e=o.entries.find(x=>x.key===k); return e?e.value:null; }
+function setF(o,k,v){
+  if(!o||o.t!=='obj') return;
+  const e=o.entries.find(x=>x.key===k);
+  if(e){ e.value=mk(v); e.valueLeading=[]; }
+  else { if(o.entries.length) o.entries[o.entries.length-1].comma=true; o.entries.push({key:k,leading:[],valueLeading:[],value:mk(v),inline:[],comma:false}); }
+}
+function delF(o,k){
+  if(!o||o.t!=='obj') return;
+  const idx=o.entries.findIndex(x=>x.key===k);
+  if(idx>=0){ o.entries.splice(idx,1); if(o.entries.length) o.entries[o.entries.length-1].comma=false; }
+}
+function getArr(o,k){
+  const nd=getN(o,k);
+  if(nd&&nd.t==='arr') return nd;
+  if(!nd||nd.t!=='obj') return null;
+  return nd;
+}
+function ensureArr(o,k){
+  let nd=getN(o,k);
+  if(!nd||nd.t!=='arr'){ nd={t:'arr',items:[],closedComments:[]}; setF(o,k,[]); nd=getN(o,k); }
+  return nd;
+}
+function arrPush(arrNode,v){
+  if(arrNode.items.length) arrNode.items[arrNode.items.length-1].comma=true;
+  arrNode.items.push({leading:[],value:(v&&v.t)?v:mk(v),inline:[],comma:false});
+}
+function arrSet(arrNode,values){
+  arrNode.items=values.map(v=>({leading:[],value:mk(v),inline:[],comma:false}));
+}
+function arrRemove(arrNode,idx){ if(idx>=0&&idx<arrNode.items.length) arrNode.items.splice(idx,1); }
+
+/* ============================================================
+   Глобальное состояние и модель документа
+  ============================================================ */
+const STORE_KEY='pvz2_level_editor_pro_v1';
+const state={
+  doc:null, rtidMode:'CurrentLevel', normalizeRtid:true, activeTab:0,
+  brush:{tool:'plant',plant:'peashooter',level:-1,icecubed:false,griditem:'gravestone_egypt',powerGroup:'alpha',powerDelay:0.25,railMode:'rail',portal:'zombieportal_egypt'},
+  selectedWave:0, editZombie:null, showLayers:{plant:true,grave:true,griditem:true,power:true,rail:true},
+  rawOpen:false
+};
+function rtid(alias,scope){
+  const sc=scope||(state.rtidMode==='dot'?'.':'CurrentLevel');
+  return 'RTID('+alias+'@'+sc+')';
+}
+function rtidAlias(s){
+  const m=/^RTID\(\s*([^@)]+)\s*@([^)]+)\s*\)$/.exec(String(s||'').trim());
+  return m?{alias:m[1].trim(),scope:m[2].trim()}:null;
+}
+function convertRtidText(raw){
+  try{
+    const s=JSON.parse(raw);
+    if(typeof s!=='string') return raw;
+    return JSON.stringify(s.replace(/RTID\(\s*([^@)]+)\s*@(CurrentLevel|\.)\s*\)/g,
+      (_,a)=>'RTID('+a+'@'+(state.rtidMode==='dot'?'.':'CurrentLevel')+')'));
+  }catch(_){ return raw; }
+}
+function normalizeNode(n){
+  if(n.t==='lit'){ n.raw=convertRtidText(n.raw); return; }
+  if(n.t==='obj') n.entries.forEach(e=>normalizeNode(e.value));
+  if(n.t==='arr') n.items.forEach(e=>normalizeNode(e.value));
+}
+const M={
+  get root(){ return state.doc?state.doc.root:null; },
+  get objects(){ const r=this.root; if(!r||r.t!=='obj') return null; const e=r.entries.find(x=>x.key==='objects'); return e&&e.value.t==='arr'?e.value:null; },
+  all(){
+    const a=this.objects; return a?a.items.map((it,idx)=>({node:it.value,idx,entry:it})):[];
+  },
+  byClass(cls){ return this.all().filter(o=>o.node.t==='obj'&&getF(o.node,'objclass')===cls); },
+  byAlias(alias){ return this.all().filter(o=>o.node.t==='obj'&&(getArr(o.node,'aliases')||{items:[]}).items.some(x=>js(x.value)===alias)); },
+  find(alias,cls){ return this.byAlias(alias).concat(cls?this.byClass(cls):[])[0]||null; },
+  objdata(node){ let d=getN(node,'objdata'); if(!d||d.t!=='obj'){ d={t:'obj',entries:[],closedComments:[]}; setF(node,'objdata',{}); d=getN(node,'objdata'); } return d; },
+  makeObj(alias,cls,data){
+    return mk({aliases:[alias],objclass:cls,objdata:data||{}});
+  },
+  addObj(alias,cls,data){
+    const a=ensureArr(this.root,'objects'); arrPush(a,this.makeObj(alias,cls,data));
+    return a.items[a.items.length-1].value;
+  },
+  delObj(node){
+    const a=this.objects; if(!a) return;
+    const idx=a.items.findIndex(it=>it.value===node);
+    if(idx>=0){ arrRemove(a,idx); return true; } return false;
+  },
+  aliasOf(node){ const al=getArr(node,'aliases'); return al&&al.items.length?String(js(al.items[0].value)):null; },
+  aliasesOf(node){ const al=getArr(node,'aliases'); return al?al.items.map(x=>String(js(x.value))):[]; },
+  def(){
+    const f=this.byClass('LevelDefinition')[0]; return f?f.node:null;
+  },
+  getDef(k,dflt){ const v=getF(this.objdata(this.def()),k); return v===undefined?dflt:v; },
+  setDef(k,v){ const d=this.def(); if(d) setF(this.objdata(d),k,v); },
+  modules(){
+    const a=getArr(this.objdata(this.def()),'Modules'); return a?a.items.map(x=>js(x.value)):[];
+  },
+  setModules(list){
+    const d=this.def(); if(!d) return;
+    const a=ensureArr(this.objdata(d),'Modules'); arrSet(a,list);
+  },
+  hasRef(ref){
+    return this.modules().some(m=>String(m)===ref||String(m).replace('@CurrentLevel','@.')===String(ref).replace('@CurrentLevel','@.'));
+  },
+  link(ref){ if(!this.hasRef(ref)){ const ms=this.modules(); ms.push(ref); this.setModules(ms); } },
+  unlink(ref){ this.setModules(this.modules().filter(m=>String(m)!==ref&&String(m).replace('@CurrentLevel','@.')!==String(ref).replace('@CurrentLevel','@.'))); },
+  ensureModule(alias,cls,data){
+    let found=this.byAlias(alias)[0]||(cls?this.byClass(cls)[0]:null);
+    if(!found){ this.addObj(alias,cls,data||{}); found=this.byAlias(alias)[0]; }
+    const realAlias=this.aliasOf(found.node)||alias;
+    this.link(rtid(realAlias));
+    return found.node;
+  },
+  removeModule(alias,cls){
+    const cand=this.byAlias(alias).concat(cls?this.byClass(cls):[]);
+    const aliases=new Set([alias]);
+    cand.forEach(o=>this.aliasesOf(o.node).forEach(a=>aliases.add(a)));
+    this.setModules(this.modules().filter(m=>{
+      const inf=rtidAlias(m);
+      return !(inf&&aliases.has(inf.alias)&&(inf.scope==='CurrentLevel'||inf.scope==='.'));
+    }));
+    cand.forEach(o=>this.delObj(o.node));
+  },
+  moduleEnabled(cls){
+    return this.byClass(cls).some(o=>this.aliasesOf(o.node).some(a=>this.hasRef(rtid(a))||this.hasRef(rtid(a,'.'))));
+  },
+  modData(cls){ const f=this.byClass(cls)[0]; return f?this.objdata(f.node):null; },
+  text(){
+    const clone=JSON.parse(JSON.stringify(state.doc));
+    if(state.normalizeRtid) normalizeNode(clone.root);
+    return stringifyLossless(clone);
+  },
+  load(text){
+    const doc=parseLossless(text);
+    if(!doc.root||doc.root.t!=='obj') throw new Error('Корень файла должен быть объектом');
+    const objs=getArr(doc.root,'objects');
+    if(!objs) throw new Error('В файле нет массива "objects"');
+    state.doc=doc;
+    return doc;
+  },
+  allAliases(){
+    const s=new Set(); this.all().forEach(o=>this.aliasesOf(o.node).forEach(a=>s.add(a))); return s;
+  }
+};
+function newLevel(){
+  const base={
+    '#comment':'Создано в PvZ 2 Level Editor Pro',
+    objects:[
+      {objclass:'LevelDefinition',objdata:{
+        Name:'[CUSTOM_LEVEL_NAME]',Description:'[CUSTOM_LEVEL_DESC]',LevelNumber:1,
+        StageModule:'RTID(ModernStage@LevelModules)',Loot:'RTID(DefaultLoot@LevelModules)',
+        StartingSun:150,FirstRewardType:'pinata',FirstRewardParam:'',
+        ReplayRewardType:'pinata',ReplayRewardParam:'',
+        Modules:[
+          'RTID(StandardIntro@LevelModules)','RTID(DefaultSunDropper@LevelModules)',
+          'RTID(ModernMowers@LevelModules)','RTID(DefaultZombieWinCondition@LevelModules)',
+          'RTID(ZombiesDeadWinCon@LevelModules)',
+          rtid('SeedBank'),rtid('NewWaves')
+        ]
+      }},
+      {aliases:['SeedBank'],objclass:'SeedBankProperties',objdata:{SelectionMethod:'chooser'}},
+      {aliases:['NewWaves'],objclass:'WaveManagerModuleProperties',objdata:{
+        WaveManagerProps:rtid('WaveManagerProps'),ManualStartup:false,DynamicZombies:[]
+      }},
+      {aliases:['WaveManagerProps'],objclass:'WaveManagerProperties',objdata:{
+        FlagWaveInterval:3,WaveCount:3,WaveSpendingPoints:100,WaveSpendingPointIncrement:100,
+        ZombieCountdownFirstWaveSecs:2.0,SuppressFlagZombie:false,Waves:[]
+      }}
+    ],
+    version:1
+  };
+  M.load(JSON.stringify(base,null,2));
+  state.selectedWave=0; state.editZombie=null;
+  saveLocal(); renderAll();
+}
+function defaultLevelTemplate(){ return M.text(); }
+
+/* ============================================================
+   UI инфраструктура: привязки без перерисовки, справочники
+  ============================================================ */
+const PANEL_FNS=[0,1,2,3,4,5].map(()=>({bind:[],act:[]}));
+let curPanel=0;
+function bind(fn){ return 'data-bid="'+(PANEL_FNS[curPanel].bind.push(fn)-1)+'"'; }
+function act(fn){ return 'data-aid="'+(PANEL_FNS[curPanel].act.push(fn)-1)+'"'; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function num(v,d){ const x=Number(v); return Number.isFinite(x)?x:(d||0); }
+function labelOf(code,ru){ return ru&&ru[code]?ru[code]+' · '+code:code; }
+function optionsHtml(list,ru,cur,placeholder){
+  let h=(placeholder!==undefined?'<option value="">'+esc(placeholder)+'</option>':'');
+  const set=new Set(list||[]); if(cur&&!set.has(cur)) set.add(cur);
+  [...set].sort().forEach(c=>{ h+='<option value="'+esc(c)+'"'+(c===cur?' selected':'')+'>'+esc(labelOf(c,ru))+'</option>'; });
+  return h;
+}
+function comboField(o){
+  // o: {label, value, list, ru, set, hint, placeholder}
+  const key='combo_'+Math.random().toString(36).slice(2);
+  const opts=optionsHtml(o.list,o.ru,o.value,o.placeholder);
+  return `<div class="field"><label>${esc(o.label)}${o.hint?' <span class="hint">'+esc(o.hint)+'</span>':''}</label>
+    <div class="row" style="gap:5px;margin:0;flex-wrap:nowrap">
+      <select style="flex:0 0 46%" data-combo="${key}">${opts}<option value="__custom__">✎ вручную…</option></select>
+      <input type="text" value="${esc(o.value||'')}" ${bind(el=>o.set(el.value))} style="flex:1">
+    </div></div>`;
+}
+// Post-process combo selects after innerHTML injection
+function wireCombos(panel){
+  panel.querySelectorAll('[data-combo]').forEach(sel=>{
+    sel.addEventListener('change',()=>{
+      if(sel.value==='__custom__'){ const inp=sel.nextElementSibling; inp.focus(); inp.select(); return; }
+      const inp=sel.nextElementSibling;
+      inp.value=sel.value; inp.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  });
+}
+function textField(o){
+  return `<div class="field"><label>${esc(o.label)}${o.hint?' <span class="hint">'+esc(o.hint)+'</span>':''}</label>
+    <input type="text" value="${esc(o.value==null?'':o.value)}" placeholder="${esc(o.placeholder||'')}" ${bind(el=>o.set(el.value))}></div>`;
+}
+function numField(o){
+  return `<div class="field"><label>${esc(o.label)}${o.hint?' <span class="hint">'+esc(o.hint)+'</span>':''}</label>
+    <input type="number" value="${esc(o.value==null?'':o.value)}" step="${o.step==null?'any':o.step}" ${o.min!=null?'min="'+o.min+'"':''} ${o.max!=null?'max="'+o.max+'"':''}
+      ${bind(el=>o.set(el.value===''?null:Number(el.value)))}></div>`;
+}
+function checkField(o){
+  return `<label class="checkline"><input type="checkbox" ${o.value?'checked':''} ${bind(el=>o.set(el.checked))}> ${esc(o.label)}${o.hint?' <span class="hint">'+esc(o.hint)+'</span>':''}</label>`;
+}
+function selectField(o){
+  const opts=(o.options||[]).map(x=>{
+    const val=typeof x==='object'?x.value:x, lab=typeof x==='object'?x.label:x;
+    return '<option value="'+esc(val)+'"'+(String(val)===String(o.value)?' selected':'')+'>'+esc(lab)+'</option>';
+  }).join('');
+  return `<div class="field"><label>${esc(o.label)}${o.hint?' <span class="hint">'+esc(o.hint)+'</span>':''}</label>
+    <select ${bind(el=>o.set(o.parse?o.parse(el.value):el.value))}>${opts}</select></div>`;
+}
+function card(title,ico,desc,body,extra){
+  return `<div class="card"><div class="card-head"><div class="card-title"><span class="ico">${ico}</span>${esc(title)}${desc?' <span class="card-desc">— '+esc(desc)+'</span>':''}</div>${extra||''}</div>${body}</div>`;
+}
+function toast(msg,err){
+  const d=document.createElement('div'); d.className='toast'+(err?' err':''); d.textContent=msg;
+  document.getElementById('toast').appendChild(d); setTimeout(()=>d.remove(),3200);
+}
+function confirmBox(title,text,onOk){
+  const m=document.getElementById('modal'),b=document.getElementById('modalBox');
+  b.innerHTML=`<h3 style="margin:0 0 8px">${esc(title)}</h3><p class="muted">${esc(text)}</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" id="mcancel">Отмена</button><button class="btn danger" id="mok">Подтвердить</button></div>`;
+  m.classList.add('on');
+  document.getElementById('mcancel').onclick=()=>m.classList.remove('on');
+  document.getElementById('mok').onclick=()=>{ m.classList.remove('on'); onOk(); };
+}
+function genericRows(o){
+  // o: {arr, fields, defaults, prefix, titleFn}
+  let h='';
+  if(!o.arr.items.length) h+='<div class="empty">Пока пусто</div>';
+  o.arr.items.forEach((it,idx)=>{
+    const ob=it.value;
+    h+='<div class="list-item"><div class="list-head"><span class="chip">'+(idx+1)+'</span>';
+    if(o.titleFn) h+='<span class="muted small mono">'+esc(o.titleFn(ob,idx))+'</span>';
+    h+='<span style="margin-left:auto"></span>';
+    h+='<button class="btn sm" '+act(()=>{if(idx>0){const t=o.arr.items[idx-1];o.arr.items[idx-1]=it;o.arr.items[idx]=t;renderAll();}})+'>↑</button>';
+    h+='<button class="btn sm" '+act(()=>{if(idx<o.arr.items.length-1){const t=o.arr.items[idx+1];o.arr.items[idx+1]=it;o.arr.items[idx]=t;renderAll();}})+'>↓</button>';
+    h+='<button class="btn sm danger" '+act(()=>{arrRemove(o.arr,idx);renderAll();})+' title="Удалить">✕</button></div><div class="row">';
+    for(const f of o.fields){
+      const val=getF(ob,f.key);
+      if(f.type==='combo') h+=comboField({label:f.label,value:val==null?'':String(val),list:f.list,ru:f.ru,set:v=>setF(ob,f.key,f.emptyToNull&&v===''?null:v)});
+      else if(f.type==='select') h+=selectField({label:f.label,value:val==null?'':String(val),options:f.options,set:v=>setF(ob,f.key,f.emptyToNull&&v===''?null:v)});
+      else if(f.type==='num') h+=numField({label:f.label,value:val,step:f.step==null?1:f.step,hint:f.hint,set:v=>setF(ob,f.key,v)});
+      else h+=textField({label:f.label,value:val,hint:f.hint,placeholder:f.placeholder,set:v=>setF(ob,f.key,v)});
+    }
+    h+='</div></div>';
+  });
+  h+='<button class="btn sm primary" '+act(()=>{arrPush(o.arr,JSON.parse(JSON.stringify(o.defaults)));renderAll();})+'>+ '+esc(o.addLabel||'Добавить')+'</button>';
+  return h;
+}
+
+/* ============================================================
+   Вкладка 1: Основные и режимы
+  ============================================================ */
+const WORLD_WIKI=[
+  {stage:'EgyptStage',mower:'EgyptMowers',ru:'Древний Египет',zombies:['mummy','mummy_armor1','mummy_armor2','pharaoh','tomb_raiser','explorer']},
+  {stage:'PirateStage',mower:'PirateMowers',ru:'Пиратские воды',zombies:['pirate','pirate_armor1','pirate_armor2','pirate_captain']},
+  {stage:'WestStage',mower:'WestMowers',ru:'Дикий Запад',zombies:['cowboy','cowboy_armor1','cowboy_armor2','west_bull','chicken_farmer']},
+  {stage:'KongfuStage',mower:'KongFuMowers',ru:'Кунг-фу',zombies:['kongfu_basic','kongfu_basic_armor1','kongfu_basic_armor2','kongfu_gong','kongfu_hammer']},
+  {stage:'FutureStage',mower:'FutureMowers',ru:'Будущее',zombies:['future','future_armor1','future_armor2','future_jetpack','future_jetpack_disco','future_protector']},
+  {stage:'DarkStage',mower:'DarkMowers',ru:'Тёмные времена',zombies:['dark','dark_armor1','dark_armor2','dark_wizard','dark_juggler']},
+  {stage:'BeachStage',mower:'BeachMowers',ru:'Пляж',zombies:['beach','beach_armor1','beach_armor2','beach_snorkel','beach_octopus','beach_surfer']},
+  {stage:'IceageStage',mower:'IceageMowers',ru:'Ледниковый период',zombies:['iceage','iceage_armor1','iceage_armor2','iceage_troglobite','iceage_hunter','yeti']},
+  {stage:'SkycityStage',mower:'',ru:'Небесный город',zombies:['skycity','skycity_armor1','skycity_armor2','skycity_electric']},
+  {stage:'LostCityStage',mower:'LostCityMowers',ru:'Затерянный город',zombies:['lostcity','lostcity_armor1','lostcity_armor2','lostcity_excavator','lostcity_relichunter']},
+  {stage:'EightiesStage',mower:'EightiesMowers',ru:'Неон / 80-е',zombies:['eighties','eighties_armor1','eighties_armor2','eighties_punk','eighties_glitter','eighties_mc','eighties_breakdancer','eighties_arcade','eighties_boombox']},
+  {stage:'DinoStage',mower:'DinoMowers',ru:'Юрский период',zombies:['dino','dino_armor1','dino_armor2','dino_bully']},
+  {stage:'ModernStage',mower:'ModernMowers',ru:'Современный день',zombies:['modern_newspaper','modern_allstar','modern_superfanimp','modern_balloon']},
+  {stage:'RenaiStage',mower:'RenaiMowers',ru:'Ренессанс / Рим',zombies:['renai_worker','renai_armor1','renai_armor2','roman','roman_armor1','roman_armor2']}
+];
+function linkedMower(){
+  return M.modules().find(m=>/^RTID\([^@]+Mowers@LevelModules\)$/.test(m)||/ZombossMowers@LevelModules/.test(m))||'';
+}
+function renderTab0(){
+  curPanel=0; PANEL_FNS[0]={bind:[],act:[]};
+  const def=M.def();
+  if(!def){ return '<div class="note danger">В файле нет объекта <code>LevelDefinition</code>. Создайте новый уровень или загрузите корректный JSON.</div>'; }
+  let h='<div class="grid2">';
+  /* --- LevelDefinition --- */
+  let b='';
+  b+='<div class="row">'+textField({label:'Name',value:M.getDef('Name',''),hint:'имя уровня / локализация',set:v=>M.setDef('Name',v)})
+    +textField({label:'Description',value:M.getDef('Description',''),set:v=>M.setDef('Description',v)})+'</div>';
+  b+='<div class="row">'+numField({label:'LevelNumber',value:M.getDef('LevelNumber',1),step:1,min:0,set:v=>M.setDef('LevelNumber',v)})
+    +comboField({label:'StageModule',value:M.getDef('StageModule',''),list:STAGE_CODES,ru:null,set:v=>M.setDef('StageModule',v)})
+    +selectField({label:'Loot',value:M.getDef('Loot',''),options:[
+        {value:'RTID(DefaultLoot@LevelModules)',label:'DefaultLoot (обычный)'},
+        {value:'RTID(NoLoot@LevelModules)',label:'NoLoot (без наград)'},
+        {value:'',label:'Не задано'}],set:v=>M.setDef('Loot',v||null)})+'</div>';
+  b+='<div class="row">'+textField({label:'Loot (вручную / RTID)',value:M.getDef('Loot',''),set:v=>M.setDef('Loot',v)})
+    +numField({label:'StartingSun',value:M.getDef('StartingSun',150),step:25,min:0,set:v=>M.setDef('StartingSun',v)})+'</div>';
+  const rewardTypes=['unlock_plant','collectable','pinata','worldtrophy'];
+  b+='<div class="subbox"><div class="subbox-title">Награды за прохождение и повтор</div><div class="row">'
+    +selectField({label:'FirstRewardType',value:M.getDef('FirstRewardType',''),options:[{value:'',label:'—'}].concat(rewardTypes.map(x=>({value:x,label:x}))),set:v=>M.setDef('FirstRewardType',v||null)})
+    +textField({label:'FirstRewardParam',value:M.getDef('FirstRewardParam',''),hint:'код растения / пиньяты',set:v=>M.setDef('FirstRewardParam',v)})
+    +'</div><div class="row">'
+    +selectField({label:'ReplayRewardType',value:M.getDef('ReplayRewardType',''),options:[{value:'',label:'—'}].concat(rewardTypes.map(x=>({value:x,label:x}))),set:v=>M.setDef('ReplayRewardType',v||null)})
+    +textField({label:'ReplayRewardParam',value:M.getDef('ReplayRewardParam',''),set:v=>M.setDef('ReplayRewardParam',v)})
+    +'</div></div>';
+  b+='<div class="subbox"><div class="subbox-title">Дополнительные поля LevelDefinition <span class="muted small">(сохраняются при импорте)</span></div>';
+  const dkeys=def.entries.filter(e=>!['Name','Description','LevelNumber','StageModule','Loot','StartingSun','FirstRewardType','FirstRewardParam','ReplayRewardType','ReplayRewardParam','Modules','objclass'].includes(e.key)).map(e=>e.key);
+  b+='<div class="row"><div class="field"><label>Имя поля</label><input type="text" id="defExtraKey" placeholder="например MusicType"></div>'
+    +'<div class="field"><label>Значение (JSON или строка)</label><input type="text" id="defExtraVal" placeholder="например MiniGame_A"></div>'
+    +'<button class="btn sm primary" '+act(()=>{const k=document.getElementById('defExtraKey').value.trim();const v=document.getElementById('defExtraVal').value;if(!k)return;try{setF(def,k,JSON.parse(v));}catch(_){setF(def,k,v);}renderAll();})+'>+ Добавить</button></div>';
+  dkeys.forEach(k=>{
+    b+='<div class="row" style="margin-top:5px"><span class="chip mono">'+esc(k)+'</span><span class="muted small mono" style="flex:1;overflow:hidden;text-overflow:ellipsis">'+esc(JSON.stringify(getF(def,k)))+'</span>'
+      +'<button class="btn sm danger" '+act(()=>{delF(def,k);renderAll();})+' title="Удалить поле">✕</button></div>';
+  });
+  b+='</div>';
+  b+='<div class="field"><label>Комментарий файла (#comment)</label><input type="text" value="'+esc(getF(M.root,'#comment',''))+'" '+bind(el=>setF(M.root,'#comment',el.value))+'></div>';
+  h+=card('LevelDefinition','📄','основное описание уровня',b)+'</div><div>';
+  /* --- Mowers --- */
+  const lm=linkedMower();
+  const mowerName=(lm.match(/^RTID\(([^@]+)@/)||[])[1]||'';
+  let mb='<div class="row">'+selectField({label:'Газонокосилки',value:M.hasRef('RTID('+mowerName+'@LevelModules)')?mowerName:'__none__',
+    options:[{value:'__none__',label:'Без газонокосилок'}].concat(MOWER_CODES.map(x=>({value:x,label:x+(x.endsWith('ZombossMowers')?' (босс)':'')}))),
+    set:v=>{
+      M.modules().filter(m=>/Mowers@LevelModules/.test(m)).forEach(m=>M.unlink(m));
+      if(v&&v!=='__none__') M.link('RTID('+v+'@LevelModules)');
+      renderAll();
+    }})+'</div>';
+  mb+='<div class="row">'+textField({label:'Свой алиас косилок (@LevelModules)',value:mowerName,hint:'если своего списка нет в выпадающем',set:v=>{
+      M.modules().filter(m=>/Mowers@LevelModules/.test(m)).forEach(m=>M.unlink(m));
+      if(v.trim()) M.link('RTID('+v.trim()+'@LevelModules)');
+    }})+'</div>';
+  mb+='<div class="note small">Подтверждено в игровых файлах: <code>EgyptMowers</code>, <code>PirateMowers</code>, <code>WestMowers</code>, <code>FutureMowers</code>, <code>DarkMowers</code>, <code>BeachMowers</code>, <code>IceageMowers</code>, <code>LostCityMowers</code>, <code>EightiesMowers</code>, <code>DinoMowers</code>, <code>ModernMowers</code>, <code>KongFuMowers</code>, <code>RenaiMowers</code>. Для Рима встречаются <code>RomanMowers</code>/<code>RomanMowers2</code>.</div>';
+  h+=card('Газонокосилки','🚜','LawnMowerProperties',mb);
+  /* --- SunDropper --- */
+  const sd=M.byClass('SunDropperProperties')[0];
+  const sdCustom=!!sd;
+  let sb='<div class="row">'+checkField({label:'Кастомное падение солнца',value:sdCustom,set:v=>{
+      if(v){ M.removeModule('DefaultSunDropper','SunDropperProperties'); M.ensureModule('DefaultSunDropper','SunDropperProperties',{
+        InitialSunDropDelay:2.0,SunCountdownBase:4.25,SunCountdownMax:9.5,SunCountdownRange:2.75,SunCountdownIncreasePerSun:0.1}); }
+      else { M.removeModule('DefaultSunDropper','SunDropperProperties'); M.link('RTID(DefaultSunDropper@LevelModules)'); }
+      renderAll();
+    }})+'</div>';
+  if(sdCustom){
+    const d=M.objdata(sd.node);
+    sb+='<div class="row">'+numField({label:'InitialSunDropDelay',value:getF(d,'InitialSunDropDelay',2),step:0.1,set:v=>setF(d,'InitialSunDropDelay',v)})
+      +numField({label:'SunCountdownBase',value:getF(d,'SunCountdownBase',4.25),step:0.1,set:v=>setF(d,'SunCountdownBase',v)})
+      +numField({label:'SunCountdownMax',value:getF(d,'SunCountdownMax',9.5),step:0.1,set:v=>setF(d,'SunCountdownMax',v)})
+      +numField({label:'SunCountdownRange',value:getF(d,'SunCountdownRange',2.75),step:0.1,set:v=>setF(d,'SunCountdownRange',v)})
+      +numField({label:'SunCountdownIncreasePerSun',value:getF(d,'SunCountdownIncreasePerSun',0.1),step:0.01,set:v=>setF(d,'SunCountdownIncreasePerSun',v)})
+      +'</div>';
+  } else sb+='<div class="muted small">Используется стандартный модуль <code>RTID(DefaultSunDropper@LevelModules)</code>.</div>';
+  h+=card('Падение солнца','☀️','SunDropperProperties',sb);
+  h+='</div></div><div class="grid2">';
+  /* --- Seed bank --- */
+  const sbp=M.byClass('SeedBankProperties')[0];
+  const cbp=M.byClass('ConveyorSeedBankProperties')[0];
+  const bankMode=cbp?'conveyor':(sbp?getF(M.objdata(sbp.node),'SelectionMethod','chooser'):'none');
+  let bb='<div class="row"><div class="seg">'
+    +['chooser:Выбор игрока (chooser)','preset:Фикс. набор (preset)','conveyor:Конвейер (ConveyorBelt)'].map(x=>{
+        const [v,l]=x.split(':'); return '<button class="'+(bankMode===v?'on':'')+'" '+act(()=>{
+          M.removeModule('SeedBank','SeedBankProperties'); M.removeModule('ConveyorBelt','ConveyorSeedBankProperties');
+          if(v==='conveyor') M.ensureModule('ConveyorBelt','ConveyorSeedBankProperties',{ManualPacketSpawning:false,InitialPlantList:[],DropDelayConditions:[{Delay:7,MaxPackets:0}],SpeedConditions:[]});
+          else M.ensureModule('SeedBank','SeedBankProperties',{SelectionMethod:v,PresetPlantList:[],PlantExcludeList:[],ExcludeListSunProducers:false});
+          renderAll();
+        })+'>'+l+'</button>';
+      }).join('')+'</div></div>';
+  if(bankMode==='chooser'||bankMode==='preset'){
+    const d=M.objdata(sbp.node);
+    bb+='<div class="row">'+numField({label:'OverrideSeedSlotsCount',value:getF(d,'OverrideSeedSlotsCount'),step:1,hint:'0 = по умолчанию',set:v=>setF(d,'OverrideSeedSlotsCount',v)})
+      +checkField({label:'ExcludeListSunProducers',value:getF(d,'ExcludeListSunProducers')===true||getF(d,'ExcludeListSunProducers')==='true',hint:'исключить солнцепроизводителей',set:v=>setF(d,'ExcludeListSunProducers',v)})
+      +'</div>';
+    if(bankMode==='preset'){
+      bb+='<div class="subbox"><div class="subbox-title">PresetPlantList — фиксированный набор</div>'
+        +genericRows({arr:ensureArr(d,'PresetPlantList'),defaults:{PlantType:'peashooter',Level:-1},
+          fields:[{key:'PlantType',label:'Растение',type:'combo',list:PLANT_CODES,ru:PLANT_RU},{key:'Level',label:'Уровень (-1 = игрока)',type:'num',step:1}],
+          addLabel:'Добавить растение',titleFn:o=>labelOf(getF(o,'PlantType',''),PLANT_RU)})+'</div>';
+    }
+    const ex=ensureArr(d,'PlantExcludeList');
+    bb+='<div class="subbox"><div class="subbox-title">PlantExcludeList — исключённые растения</div>'
+      +stringArrayHtml(ex,PLANT_CODES,PLANT_RU)+'</div>';
+  } else if(bankMode==='conveyor' && cbp){
+    const d=M.objdata(cbp.node);
+    bb+='<div class="row">'+checkField({label:'ManualPacketSpawning',value:getF(d,'ManualPacketSpawning',false),set:v=>setF(d,'ManualPacketSpawning',v)})+'</div>';
+    bb+='<div class="subbox"><div class="subbox-title">InitialPlantList — пул растений на ленте</div>'
+      +genericRows({arr:ensureArr(d,'InitialPlantList'),defaults:{PlantType:'peashooter',Weight:10,MinCount:1,MaxCount:-1},
+        fields:[{key:'PlantType',label:'Растение',type:'combo',list:PLANT_CODES,ru:PLANT_RU},
+          {key:'Weight',label:'Weight (вес)',type:'num',step:1},
+          {key:'MinCount',label:'MinCount',type:'num',step:1},
+          {key:'MaxCount',label:'MaxCount',type:'num',step:1},
+          {key:'MinWeightFactor',label:'MinWeightFactor',type:'num',step:0.1},
+          {key:'MaxWeightFactor',label:'MaxWeightFactor',type:'num',step:0.1},
+          {key:'MaxCountCooldownSeconds',label:'MaxCountCooldownSeconds',type:'num',step:1},
+          {key:'MinDelay',label:'MinDelay',type:'num',step:0.5},
+          {key:'MaxDelay',label:'MaxDelay',type:'num',step:0.5}],
+        addLabel:'Добавить в пул',titleFn:o=>labelOf(getF(o,'PlantType',''),PLANT_RU)})+'</div>';
+    bb+='<div class="subbox"><div class="subbox-title">DropDelayConditions — задержка подачи</div>'
+      +genericRows({arr:ensureArr(d,'DropDelayConditions'),defaults:{Delay:7,MaxPackets:0},
+        fields:[{key:'Delay',label:'Delay (сек)',type:'num',step:0.5},{key:'MaxPackets',label:'MaxPackets',type:'num',step:1}],addLabel:'Добавить условие'})+'</div>';
+    bb+='<div class="subbox"><div class="subbox-title">SpeedConditions — скорость ленты</div>'
+      +genericRows({arr:ensureArr(d,'SpeedConditions'),defaults:{MaxPackets:0,Speed:1},
+        fields:[{key:'MaxPackets',label:'MaxPackets',type:'num',step:1},{key:'Speed',label:'Speed',type:'num',step:0.1}],addLabel:'Добавить условие'})+'</div>';
+  }
+  h+=card('Банк семян','🃏','SeedBankProperties / ConveyorSeedBankProperties',bb)+'</div></div><div class="grid2">';
+  /* --- Special modules --- */
+  const pcm=M.byClass('PlantCooldownModifierProperties')[0];
+  let xb='<div class="subbox"><div class="subbox-title">'+checkField({label:'Мгновенная перезарядка · PlantCooldownModifierProperties',value:!!pcm,set:v=>{
+      if(v) M.ensureModule('PlantCooldownModifier','PlantCooldownModifierProperties',{CooldownMultiplier:0.1});
+      else M.removeModule('PlantCooldownModifier','PlantCooldownModifierProperties'); renderAll();
+    }})+'</div>';
+  if(pcm){ const d=M.objdata(pcm.node); xb+='<div class="row">'
+    +numField({label:'CooldownMultiplier',value:getF(d,'CooldownMultiplier',1),step:0.05,hint:'0.1 = почти мгновенно',set:v=>setF(d,'CooldownMultiplier',v)})
+    +textField({label:'HomeworldToExcludeFromOverride',value:getF(d,'HomeworldToExcludeFromOverride',''),set:v=>setF(d,'HomeworldToExcludeFromOverride',v)})
+    +'</div>'; }
+  xb+='</div>';
+  const ls=M.byClass('LastStandMinigameProperties')[0];
+  xb+='<div class="subbox"><div class="subbox-title">'+checkField({label:'Последний бой · LastStandMinigameProperties',value:!!ls,set:v=>{
+      if(v) M.ensureModule('LastStand','LastStandMinigameProperties',{StartingSun:2000,StartingPlantfood:0});
+      else M.removeModule('LastStand','LastStandMinigameProperties'); renderAll();
+    }})+'</div>';
+  if(ls){ const d=M.objdata(ls.node); xb+='<div class="row">'
+    +numField({label:'StartingSun',value:getF(d,'StartingSun',2000),step:50,set:v=>setF(d,'StartingSun',v)})
+    +numField({label:'StartingPlantfood',value:getF(d,'StartingPlantfood',0),step:1,set:v=>setF(d,'StartingPlantfood',v)})+'</div>'; }
+  xb+='</div>';
+  const ptp=M.byClass('ProtectThePlantChallengeProperties')[0];
+  xb+='<div class="subbox"><div class="subbox-title">'+checkField({label:'Защита растений · ProtectThePlantChallengeProperties',value:!!ptp,set:v=>{
+      if(v) M.ensureModule('ProtectThePlant','ProtectThePlantChallengeProperties',{MustProtectCount:1,Plants:[]});
+      else M.removeModule('ProtectThePlant','ProtectThePlantChallengeProperties'); renderAll();
+    }})+'</div>';
+  if(ptp){ const d=M.objdata(ptp.node); xb+='<div class="row">'
+    +numField({label:'MustProtectCount',value:getF(d,'MustProtectCount',1),step:1,set:v=>setF(d,'MustProtectCount',v)})
+    +'<button class="btn sm" '+act(()=>{ arrPush(ensureArr(d,'Plants'),{GridX:0,GridY:0,PlantType:'sunflower'}); renderAll(); })+'>+ plant</button></div>'
+    +genericRows({arr:ensureArr(d,'Plants'),defaults:{GridX:0,GridY:0,PlantType:'sunflower'},
+      fields:[{key:'GridX',label:'Колонка 0–8',type:'num',step:1},{key:'GridY',label:'Ряд 0–4',type:'num',step:1},
+        {key:'PlantType',label:'Растение',type:'combo',list:PLANT_CODES,ru:PLANT_RU}],addLabel:'Добавить защищаемое растение'}); }
+  xb+='</div>';
+  const pgi=M.byClass('ProtectTheGridItemChallengeProperties')[0];
+  xb+='<div class="subbox"><div class="subbox-title">'+checkField({label:'Защита объекта / линии · ProtectTheGridItemChallengeProperties',value:!!pgi,set:v=>{
+      if(v) M.ensureModule('ProtectTheGridItem','ProtectTheGridItemChallengeProperties',{Description:'',MustProtectCount:1,GridItems:[]});
+      else M.removeModule('ProtectTheGridItem','ProtectTheGridItemChallengeProperties'); renderAll();
+    }})+'</div>';
+  if(pgi){ const d=M.objdata(pgi.node); xb+='<div class="row">'
+    +textField({label:'Description',value:getF(d,'Description',''),set:v=>setF(d,'Description',v)})
+    +numField({label:'MustProtectCount',value:getF(d,'MustProtectCount',1),step:1,set:v=>setF(d,'MustProtectCount',v)})+'</div>'
+    +genericRows({arr:ensureArr(d,'GridItems'),defaults:{GridX:0,GridY:0,GridItemType:'goldtile'},
+      fields:[{key:'GridX',label:'Колонка 0–8',type:'num',step:1},{key:'GridY',label:'Ряд 0–4',type:'num',step:1},
+        {key:'GridItemType',label:'Тип объекта',type:'combo',list:GRIDITEM_CODES,ru:GRIDITEM_RU}],addLabel:'Добавить защищаемый объект'}); }
+  xb+='</div>';
+  h+=card('Особые модули','⚡','дополнительные режимы',xb)+'</div>';
+  return h;
+}
+function stringArrayHtml(arrNode,list,ru){
+  const dl='dl_'+Math.random().toString(36).slice(2);
+  let h='';
+  arrNode.items.forEach((it,idx)=>{
+    h+='<div class="row" style="margin-bottom:5px"><div class="field"><input type="text" value="'+esc(js(it.value))+'" '
+      +bind(el=>{ it.value=mk(el.value); })+' list="'+dl+'"></div>'
+      +'<button class="btn sm danger" '+act(()=>arrRemove(arrNode,idx))+'>✕</button></div>';
+  });
+  h+='<button class="btn sm primary" '+act(()=>arrPush(arrNode,'peashooter'))+'>+ Добавить код</button>';
+  h+='<datalist id="'+dl+'">'+list.slice(0,600).map(c=>'<option value="'+esc(c)+'">'+esc(ru&&ru[c]?ru[c]:'')+'</option>').join('')+'</datalist>';
+  return h;
+}
+
+/* ============================================================
+   Вкладка 2: Интерактивный газон 9×5
+  ============================================================ */
+function plantModule(){ return M.byClass('InitialPlantProperties')[0]||null; }
+function graveModule(){ return M.byClass('GravestoneProperties')[0]||null; }
+function gridModule(){ return M.byClass('InitialGridItemProperties')[0]||null; }
+function powerModule(){ return M.byClass('PowerTileProperties')[0]||null; }
+function railModule(){ return M.byClass('RailcartProperties')[0]||null; }
+function ensurePlantModule(){ return M.ensureModule('FrozenPlantPlacement','InitialPlantProperties',{InitialPlantPlacements:[]}); }
+function ensureGraveModule(){ return M.ensureModule('Gravestones','GravestoneProperties',{GravestoneTypeName:'gravestone',GravestoneCount:0,ForceSpawnData:[]}); }
+function ensureGridModule(){ return M.ensureModule('InitialGridItems','InitialGridItemProperties',{InitialGridItemPlacements:[]}); }
+function ensurePowerModule(){ return M.ensureModule('FutureLinkedTileGroups','PowerTileProperties',{LinkedTiles:[]}); }
+function ensureRailModule(){ return M.ensureModule('CowboyRails','RailcartProperties',{RailcartType:'railcart_cowboy',Rails:[],Railcarts:[]}); }
+function shortCode(s,max){ s=String(s||''); return s.length>max?s.slice(0,max-1)+'…':s; }
+function cellLayers(x,y){
+  const L=[];
+  const pm=plantModule(); if(pm&&state.showLayers.plant){
+    ensureArr(M.objdata(pm.node),'InitialPlantPlacements').items.forEach(it=>{
+      const o=it.value; if(Number(getF(o,'GridX'))===x&&Number(getF(o,'GridY'))===y)
+        L.push({k:'plant',t:'🌱 '+shortCode(getF(o,'TypeName',''),11),full:'Растение: '+getF(o,'TypeName','')+(getF(o,'Condition')?' ['+getF(o,'Condition')+']':''),idx:it});
+    });
+  }
+  const gm=graveModule(); if(gm&&state.showLayers.grave){
+    ensureArr(M.objdata(gm.node),'ForceSpawnData').items.forEach(it=>{
+      const o=it.value; if(Number(getF(o,'GridX'))===x&&Number(getF(o,'GridY'))===y)
+        L.push({k:'grave',t:'🪦 '+shortCode(getF(o,'TypeName',getF(M.objdata(gm.node),'GravestoneTypeName','grave')),10),full:'Могила: '+getF(o,'TypeName',getF(M.objdata(gm.node),'GravestoneTypeName','')),idx:it});
+    });
+  }
+  const im=gridModule(); if(im&&state.showLayers.griditem){
+    ensureArr(M.objdata(im.node),'InitialGridItemPlacements').items.forEach(it=>{
+      const o=it.value; if(Number(getF(o,'GridX'))===x&&Number(getF(o,'GridY'))===y){
+        const tn=String(getF(o,'TypeName',''));
+        L.push({k:tn.startsWith('zombieportal_')?'portal':'griditem',t:(tn.startsWith('zombieportal_')?'🌀 ':'▣ ')+shortCode(tn.replace('zombieportal_',''),11),full:'Объект: '+tn,idx:it});
+      }
+    });
+  }
+  const pw=powerModule(); if(pw&&state.showLayers.power){
+    ensureArr(M.objdata(pw.node),'LinkedTiles').items.forEach(it=>{
+      const o=it.value,loc=getF(o,'Location',{});
+      if(Number(loc&&loc.mX)===x&&Number(loc&&loc.mY)===y)
+        L.push({k:'power',t:'⚡ '+shortCode(getF(o,'Group',''),10),full:'Силовая плитка: '+getF(o,'Group',''),idx:it});
+    });
+  }
+  const rm=railModule(); if(rm&&state.showLayers.rail){
+    const d=M.objdata(rm.node);
+    ensureArr(d,'Rails').items.forEach(it=>{
+      const o=it.value; if(Number(getF(o,'Column'))===x&&y>=Number(getF(o,'RowStart',0))&&y<=Number(getF(o,'RowEnd',4)))
+        L.push({k:'rail',t:'🚃 рельса',full:'Рельса: колонка '+x+', ряды '+getF(o,'RowStart')+'–'+getF(o,'RowEnd'),idx:it});
+    });
+    ensureArr(d,'Railcarts').items.forEach(it=>{
+      const o=it.value; if(Number(getF(o,'Column'))===x&&Number(getF(o,'Row'))===y)
+        L.push({k:'railcart',t:'🛒 вагонетка',full:'Вагонетка: '+x+','+y,idx:it});
+    });
+  }
+  return L;
+}
+function eraseCell(x,y){
+  let removed=0;
+  const pm=plantModule(); if(pm){ const a=ensureArr(M.objdata(pm.node),'InitialPlantPlacements'); for(let i=a.items.length-1;i>=0;i--){const o=a.items[i].value; if(+getF(o,'GridX')===x&&+getF(o,'GridY')===y){arrRemove(a,i);removed++;}} }
+  const gm=graveModule(); if(gm){ const a=ensureArr(M.objdata(gm.node),'ForceSpawnData'); for(let i=a.items.length-1;i>=0;i--){const o=a.items[i].value; if(+getF(o,'GridX')===x&&+getF(o,'GridY')===y){arrRemove(a,i);removed++;}} }
+  const im=gridModule(); if(im){ const a=ensureArr(M.objdata(im.node),'InitialGridItemPlacements'); for(let i=a.items.length-1;i>=0;i--){const o=a.items[i].value; if(+getF(o,'GridX')===x&&+getF(o,'GridY')===y){arrRemove(a,i);removed++;}} }
+  const pw=powerModule(); if(pw){ const a=ensureArr(M.objdata(pw.node),'LinkedTiles'); for(let i=a.items.length-1;i>=0;i--){const o=a.items[i].value,l=getF(o,'Location',{}); if(+(l&&l.mX)===x&&+(l&&l.mY)===y){arrRemove(a,i);removed++;}} }
+  const rm=railModule(); if(rm){ const d=M.objdata(rm.node);
+    const ra=ensureArr(d,'Railcarts'); for(let i=ra.items.length-1;i>=0;i--){const o=ra.items[i].value; if(+getF(o,'Column')===x&&+getF(o,'Row')===y){arrRemove(ra,i);removed++;}}
+    const rs=ensureArr(d,'Rails'); for(let i=rs.items.length-1;i>=0;i--){const o=rs.items[i].value; if(+getF(o,'Column')===x&&y>=+getF(o,'RowStart',0)&&y<=+getF(o,'RowEnd',4)){arrRemove(rs,i);removed++;}}
+  }
+  return removed;
+}
+function applyBrush(x,y){
+  const B=state.brush;
+  if(B.tool==='eraser') return eraseCell(x,y);
+  if(B.tool==='plant'){
+    const d=M.objdata(ensurePlantModule()),a=ensureArr(d,'InitialPlantPlacements');
+    const ex=a.items.find(it=>+getF(it.value,'GridX')===x&&+getF(it.value,'GridY')===y);
+    const obj=ex?ex.value:null;
+    if(obj){ setF(obj,'TypeName',B.plant); setF(obj,'Level',B.level); if(B.icecubed) setF(obj,'Condition','icecubed'); else delF(obj,'Condition'); }
+    else { const o={GridX:x,GridY:y,TypeName:B.plant,Level:B.level}; if(B.icecubed) o.Condition='icecubed'; arrPush(a,o); }
+  } else if(B.tool==='grave'||B.tool==='portal'){
+    const tn=B.tool==='portal'?B.portal:B.griditem;
+    const isGrave=/^gravestone|^ice_trap$/.test(tn);
+    if(isGrave){
+      const d=M.objdata(ensureGraveModule()),a=ensureArr(d,'ForceSpawnData');
+      const ex=a.items.find(it=>+getF(it.value,'GridX')===x&&+getF(it.value,'GridY')===y);
+      if(ex) setF(ex.value,'TypeName',tn);
+      else arrPush(a,{GridX:x,GridY:y,TypeName:tn});
+    } else {
+      const d=M.objdata(ensureGridModule()),a=ensureArr(d,'InitialGridItemPlacements');
+      const ex=a.items.find(it=>+getF(it.value,'GridX')===x&&+getF(it.value,'GridY')===y&&/^zombieportal_/.test(String(getF(it.value,'TypeName','')))===tn.startsWith('zombieportal_'));
+      if(ex) setF(ex.value,'TypeName',tn); else arrPush(a,{GridX:x,GridY:y,TypeName:tn});
+    }
+  } else if(B.tool==='power'){
+    const d=M.objdata(ensurePowerModule()),a=ensureArr(d,'LinkedTiles');
+    const ex=a.items.find(it=>{const l=getF(it.value,'Location',{});return l&&+l.mX===x&&+l.mY===y;});
+    if(ex){ setF(ex.value,'Group',B.powerGroup); setF(ex.value,'PropagationDelay',B.powerDelay); }
+    else arrPush(a,{Group:B.powerGroup,Location:{mX:x,mY:y},PropagationDelay:B.powerDelay});
+  } else if(B.tool==='rail'){
+    const d=M.objdata(ensureRailModule());
+    if(!getF(d,'RailcartType')) setF(d,'RailcartType','railcart_cowboy');
+    if(B.railMode==='rail'){
+      const a=ensureArr(d,'Rails'); const idx=a.items.findIndex(it=>+getF(it.value,'Column')===x);
+      if(idx>=0) arrRemove(a,idx); else arrPush(a,{Column:x,RowStart:0,RowEnd:4});
+    } else {
+      const a=ensureArr(d,'Railcarts'); const idx=a.items.findIndex(it=>+getF(it.value,'Column')===x&&+getF(it.value,'Row')===y);
+      if(idx>=0) arrRemove(a,idx); else arrPush(a,{Column:x,Row:y});
+    }
+  }
+  return 1;
+}
+const GRAVE_ITEMS=[
+  {code:'gravestone_egypt',ru:'Могила Египта'},{code:'gravestone_dark',ru:'Могила Тьмы'},{code:'gravestoneSunOnDestruction',ru:'Могила с солнцем'},
+  {code:'gravestonePlantfoodOnDestruction',ru:'Могила с удобрением'},{code:'ice_trap',ru:'Ледяная глыба / ловушка'},
+  {code:'goldtile',ru:'Золотая плитка'},{code:'lilypad',ru:'Кувшинка (пляж)'},{code:'crater',ru:'Кратер / яма'},
+  {code:'slider_down',ru:'Слайд вниз'},{code:'slider_up',ru:'Слайд вверх'},{code:'plank',ru:'Доска (пираты)'},{code:'icepit',ru:'Ледяная яма'}
+];
+const PORTAL_ITEMS=['zombieportal_egypt','zombieportal_pirate','zombieportal_west','zombieportal_future','zombieportal_dark','zombieportal_beach','zombieportal_iceage','zombieportal_lostcity','zombieportal_eighties','zombieportal_dino','zombieportal_modern','zombieportal_rome'];
+const POWER_GROUPS=[{v:'alpha',ru:'Alpha · зелёная'},{v:'beta',ru:'Beta · красная'},{v:'gamma',ru:'Gamma · синяя'},{v:'delta',ru:'Delta · жёлтая'}];
+function renderTab1(){
+  curPanel=1; PANEL_FNS[1]={bind:[],act:[]};
+  const B=state.brush;
+  let h='<div class="grid-side"><div>';
+  /* Tools palette */
+  let tb='<div class="brush-grid">';
+  const tools=[['plant','🌱','Стартовые растения','InitialPlantProperties'],
+    ['grave','🪦','Могилы / плитки','Gravestone / GridItem'],
+    ['power','⚡','Силовые плитки','PowerTileProperties'],
+    ['rail','🚃','Рельсы / вагонетки','RailcartProperties'],
+    ['portal','🌀','Порталы','InitialGridItemProperties'],
+    ['eraser','🧽','Ластик','Очистка клетки']];
+  tools.forEach(([k,ico,title,sub])=>{
+    tb+='<button class="brush '+(B.tool===k?'on':'')+'" '+act(()=>{state.brush.tool=k;renderAll();})+'>'+ico+' '+title+'<small>'+sub+'</small></button>';
+  });
+  tb+='</div>';
+  if(B.tool==='plant'){
+    tb+='<div class="row">'+comboField({label:'Код растения',value:B.plant,list:PLANT_CODES,ru:PLANT_RU,set:v=>state.brush.plant=v})
+      +numField({label:'Уровень',value:B.level,step:1,hint:'-1 = уровень игрока',set:v=>state.brush.level=v==null?-1:Math.max(-1,Math.min(20,v))})
+      +checkField({label:'Заморожено во льду (icecubed)',value:B.icecubed,set:v=>state.brush.icecubed=v})+'</div>';
+  } else if(B.tool==='grave'){
+    tb+='<div class="row">'+comboField({label:'Тип могилы / объекта',value:B.griditem,list:GRIDITEM_CODES,ru:GRIDITEM_RU,set:v=>state.brush.griditem=v})+'</div>'
+      +'<div class="quick-chips">'+GRAVE_ITEMS.map(g=>'<button class="btn sm '+(B.griditem===g.code?'active':'')+'" title="'+esc(g.ru)+'" '+act(()=>{state.brush.griditem=g.code;renderAll();})+'>'+esc(g.ru)+'</button>').join('')+'</div>';
+  } else if(B.tool==='power'){
+    tb+='<div class="row">'+selectField({label:'Группа плитки',value:B.powerGroup,options:POWER_GROUPS.map(x=>({value:x.v,label:x.ru})),set:v=>state.brush.powerGroup=v})
+      +numField({label:'PropagationDelay',value:B.powerDelay,step:0.05,set:v=>state.brush.powerDelay=v})+'</div>';
+  } else if(B.tool==='rail'){
+    tb+='<div class="row"><div class="seg">'
+      +'<button class="'+(B.railMode==='rail'?'on':'')+'" '+act(()=>{state.brush.railMode='rail';renderAll();})+'/>Вертикальные рельсы</button>'
+      +'<button class="'+(B.railMode==='cart'?'on':'')+'" '+act(()=>{state.brush.railMode='cart';renderAll();})+'/>Старт вагонетки</button></div></div>'
+      +'<div class="note small">Рельсы рисуются по столбцу целиком (RowStart 0 → RowEnd 4); повторный клик убирает сегмент. Тип: <code>railcart_cowboy</code>.</div>';
+  } else if(B.tool==='portal'){
+    tb+='<div class="row">'+comboField({label:'Код портала',value:B.portal,list:PORTAL_ITEMS,ru:GRIDITEM_RU,set:v=>state.brush.portal=v})+'</div>'
+      +'<div class="quick-chips">'+PORTAL_ITEMS.map(p=>'<button class="btn sm '+(B.portal===p?'active':'')+'" '+act(()=>{state.brush.portal=p;renderAll();})+'>'+esc(p.replace('zombieportal_',''))+'</button>').join('')+'</div>'
+      +'<div class="note warn small">Коды <code>zombieportal_*</code> взяты из игрового <code>GridItemTypes.json</code>; <code>zombieportal_modern</code> и <code>zombieportal_rome</code> в этой базе не найдены — для Современности/Рима используются порталы других миров через <code>SpawnModernPortalsWaveActionProps</code>.</div>';
+  } else tb+='<div class="note small">ЛКМ — очистить клетку, ПКМ на любой клетке — быстрая очистка. Можно комбинировать слои (например, плитка + растение).</div>';
+  h+=card('Инструменты кисти','🖌','ЛКМ поставить · ПКМ стереть',tb)+'</div><div>';
+  /* Layer stats + actions */
+  const counts=[['Растения',plantModule()?'InitialPlantPlacements':'InitialPlantPlacements',plantModule()],
+    ['Могилы','ForceSpawnData',graveModule()],['Объекты','InitialGridItemPlacements',gridModule()],
+    ['Плитки','LinkedTiles',powerModule()],['Рельсы','Rails',railModule()],['Вагонетки','Railcarts',railModule()]];
+  let lb='<div class="row" style="gap:6px">';
+  Object.keys(state.showLayers).forEach(k=>{
+    const names={plant:'🌱 Растения',grave:'🪦 Могилы',griditem:'▣ Объекты',power:'⚡ Плитки',rail:'🚃 Рельсы'};
+    lb+='<button class="btn sm '+(state.showLayers[k]?'active':'')+'" '+act(()=>{state.showLayers[k]=!state.showLayers[k];renderAll();})+'>'+names[k]+'</button>';
+  });
+  lb+='</div><div class="divider"></div>';
+  counts.forEach(([name,key,mod])=>{ lb+='<div class="row small" style="justify-content:space-between"><span class="muted">'+name+'</span><span class="chip">'+(mod?ensureArr(M.objdata(mod.node),key).items.length:0)+'</span></div>'; });
+  lb+='<div class="divider"></div><div class="row">'
+    +'<button class="btn sm danger" '+act(()=>confirmBox('Очистить поле?','Будут удалены все объекты газона во всех слоях (растения, могилы, плитки, порталы, рельсы).',()=>{
+      for(let y=0;y<5;y++)for(let x=0;x<9;x++)eraseCell(x,y); renderAll(); toast('Газон очищен');
+    }))+'>🗑 Очистить всё</button>'
+    +'<button class="btn sm amber" '+act(()=>demoLawn())+'>✨ Демо-расстановка</button></div>';
+  h+=card('Слои и быстрые действия','🧩','',lb)+'</div></div>';
+  /* Lawn grid */
+  let grid='<div class="lawn-wrap"><div class="lawn-colheads"><div></div>'+Array.from({length:9},(_,x)=>'<div>'+x+'</div>').join('')+'</div><div class="lawn">';
+  for(let y=0;y<5;y++){
+    grid+='<div class="lawn-rowlabel">'+y+'</div>';
+    for(let x=0;x<9;x++){
+      const L=cellLayers(x,y);
+      const titles=L.map(l=>l.full).join('\n');
+      grid+='<div class="cell '+(y%2?'row-odd':'row-even')+'" data-x="'+x+'" data-y="'+y+'" title="'+esc(titles||'Клетка '+x+','+y)+'"><div class="cell-x">'+x+','+y+'</div><div class="chips">'
+        +L.map(l=>'<span class="cell-chip '+l.k+'">'+esc(l.t)+'</span>').join('')+'</div></div>';
+    }
+  }
+  grid+='</div></div>';
+  h+=card('Газон 9 × 5','🌿','координаты: GridX 0–8, GridY 0–4 · в Row волн ряды 1–5',grid);
+  return h;
+}
+function demoLawn(){
+  for(let y=0;y<5;y++)for(let x=0;x<9;x++)eraseCell(x,y);
+  state.brush.tool='plant'; state.brush.plant='sunflower'; state.brush.level=-1; state.brush.icecubed=false;
+  [[0,0],[0,1],[0,2],[0,3],[0,4]].forEach(([x,y])=>applyBrush(x,y));
+  state.brush.plant='peashooter'; [[2,1],[2,2],[2,3]].forEach(([x,y])=>applyBrush(x,y));
+  state.brush.plant='wallnut'; state.brush.level=-1; [[5,1],[5,3]].forEach(([x,y])=>applyBrush(x,y));
+  state.brush.plant='snowpea'; state.brush.icecubed=true; applyBrush(3,2); state.brush.icecubed=false;
+  state.brush.tool='grave'; state.brush.griditem='gravestone_egypt'; [[7,0],[7,4]].forEach(([x,y])=>applyBrush(x,y));
+  state.brush.griditem='goldtile'; applyBrush(8,2);
+  state.brush.tool='power'; state.brush.powerGroup='gamma'; state.brush.powerDelay=0.25; [[4,0],[4,1],[4,2],[4,3],[4,4]].forEach(([x,y])=>applyBrush(x,y));
+  state.brush.tool='portal'; state.brush.portal='zombieportal_egypt'; applyBrush(7,2);
+  renderAll(); toast('Демо-расстановка применена');
+}
+
+/* ============================================================
+   Вкладка 3: Испытания / звёздные условия
+  ============================================================ */
+const STAR_TYPES=[
+  {cls:'StarChallengeBeatTheLevelProps',alias:'BeatTheLevel',ru:'Пройти уровень',params:[['Description','text',''],['DescriptiveName','text','']]},
+  {cls:'StarChallengeSunUsedProps',alias:'SunUsed',ru:'Потратить не более X солнц',params:[['MaximumSun','num',1000]]},
+  {cls:'StarChallengePlantsLostProps',alias:'PlantsLost',ru:'Потерять не более X растений',params:[['MaximumPlantsLost','num',3]]},
+  {cls:'StarChallengeSimultaneousPlantsProps',alias:'SimultaneousPlants',ru:'Не более X растений одновременно',params:[['MaximumPlants','num',10]]},
+  {cls:'StarChallengeZombieDistanceProps',alias:'ZombieDistance',ru:'Не пустить зомби за линию X',params:[['TargetDistance','num',5]]},
+  {cls:'StarChallengeSunProducedProps',alias:'SunProduced',ru:'Произвести не менее X солнц',params:[['TargetSun','num',5000]]},
+  {cls:'StarChallengeKillZombiesInTimeProps',alias:'KillZombiesInTime',ru:'Убить X зомби за Y секунд',params:[['ZombiesToKill','num',20],['Time','num',60]]}
+];
+function starModule(){ return M.byClass('StarChallengeModuleProperties')[0]||null; }
+function starChallenges(){
+  const m=starModule(); if(!m) return [];
+  const ch=getArr(M.objdata(m.node),'Challenges');
+  return ch?ch.items.map((it,g)=>({g,arr:it.value})):[];
+}
+function ensureStarModule(){
+  const m=M.ensureModule('ChallengeModule','StarChallengeModuleProperties',{Challenges:[],ChallengesAlwaysAvailable:true});
+  const ch=ensureArr(M.objdata(m),'Challenges');
+  if(!ch.items.length) arrPush(ch,[]);
+  return m;
+}
+function renderTab2(){
+  curPanel=2; PANEL_FNS[2]={bind:[],act:[]};
+  const sm=starModule();
+  let h='';
+  let b='<div class="row">'+checkField({label:'Включить звёздные испытания (ChallengeModule)',value:!!sm,set:v=>{
+      if(v) ensureStarModule(); else M.removeModule('ChallengeModule','StarChallengeModuleProperties');
+      renderAll();
+    }})+'</div>';
+  if(sm){
+    const d=M.objdata(sm.node);
+    b+='<div class="row">'+checkField({label:'ChallengesAlwaysAvailable',value:getF(d,'ChallengesAlwaysAvailable',true)!==false,set:v=>setF(d,'ChallengesAlwaysAvailable',v)})
+      +'<button class="btn sm" '+act(()=>{arrPush(ensureArr(d,'Challenges'),[]);renderAll();})+'>+ Набор звёзд</button></div>';
+  }
+  h+=card('StarChallengeModuleProperties','🏆','условия звёзд',b);
+  if(sm){
+    const d=M.objdata(sm.node);
+    starChallenges().forEach(({g,arr})=>{
+      let cb='<div class="row"><span class="chip amber">Набор '+(g+1)+'</span><span class="muted small">Условия этого набора</span>'
+        +'<button class="btn sm danger" style="margin-left:auto" '+act(()=>{const a=ensureArr(d,'Challenges');if(a.items.length>1){arrRemove(a,g);renderAll();}})+'>Удалить набор</button></div>';
+      arr.items.forEach((it,idx)=>{
+        const ref=js(it.value),info=rtidAlias(ref),obj=info?M.byAlias(info.alias)[0]:null;
+        const cls=obj?getF(obj.node,'objclass','?'):'—';
+        cb+='<div class="list-item"><div class="list-head"><span class="chip purple">'+(idx+1)+' ★</span><span class="mono">'+esc(ref)+'</span>'
+          +'<span class="chip">'+esc(cls)+'</span><button class="btn sm danger" style="margin-left:auto" '+act(()=>{
+            arrRemove(arr,idx); if(obj&&!M.modules().some(m=>rtidAlias(m)&&rtidAlias(m).alias===info.alias)) M.delObj(obj.node);
+            renderAll();
+          })+'>✕</button></div>';
+        if(obj){
+          const od=M.objdata(obj.node);
+          const spec=STAR_TYPES.find(t=>t.cls===cls);
+          if(spec){
+            cb+='<div class="row">'+spec.params.map(([k,type,def])=>type==='num'
+              ?numField({label:k,value:getF(od,k,def),step:1,set:v=>setF(od,k,v)})
+              :textField({label:k,value:getF(od,k,def),set:v=>setF(od,k,v)})).join('')+'</div>';
+          } else {
+            cb+='<div class="row">'+textField({label:'Alias',value:info.alias,set:v=>{
+                const old=M.byAlias(info.alias)[0]; if(old){ const al=ensureArr(old.node,'aliases'); al.items[0].value=mk(v); }
+                it.value=mk(rtid(v)); renderAll();
+              }})+'</div><div class="small muted mono">Неизвестный тип условия — объект сохранён без изменений: '+esc(JSON.stringify(js(od))).slice(0,220)+'</div>';
+          }
+        } else cb+='<div class="note danger small">Ссылка ведёт на несуществующий алиас <code>'+esc(info?info.alias:ref)+'</code></div>';
+        cb+='</div>';
+      });
+      cb+='<div class="row">'+selectField({label:'Добавить условие',value:'',options:[{value:'',label:'— выберите тип —'}].concat(STAR_TYPES.map(t=>({value:t.cls,label:t.ru+' · '+t.alias}))),set:v=>{
+          if(!v) return;
+          const spec=STAR_TYPES.find(t=>t.cls===v);
+          let alias=spec.alias, n=2;
+          while(M.byAlias(alias).length) alias=spec.alias+n++;
+          const data={}; spec.params.forEach(([k,_,def])=>data[k]=def);
+          M.addObj(alias,spec.cls,data); arrPush(arr,rtid(alias)); renderAll();
+        }})+'</div>';
+      h+=card('Набор звёзд '+(g+1),'⭐','',cb);
+    });
+    h+='<div class="note small">Проверено по игровым классам: <code>StarChallengeSunUsedProps</code> (MaximumSun), <code>StarChallengePlantsLostProps</code>, <code>StarChallengeSimultaneousPlantsProps</code>, <code>StarChallengeZombieDistanceProps</code>, <code>StarChallengeSunProducedProps</code>, <code>StarChallengeKillZombiesInTimeProps</code>, <code>StarChallengeBeatTheLevelProps</code>. Класс <code>StarChallengeSpendNoMoreThanSunProps</code> из промпта в игре не найден.</div>';
+  }
+  return h;
+}
+
+/* ============================================================
+   Вкладка 4: Конструктор кастомных зомби
+  ============================================================ */
+const ZOMBIE_SHEET_CLASSES=['ZombiePropertySheet','ZombieGargantuarProps','ZombieTreasureYetiProps','ZombieModernNewspaperProps','ZombieModernAllStarProps',
+  'ZombieFutureJetpackProps','ZombieDarkWizardProps','ZombieDarkJugglerProps','ZombieEightiesPunkProps','ZombieEightiesGargantuarProps',
+  'ZombieExplorerProps','ZombieBullProps','ZombieHamsterBallProps','ZombieRomanBallistaProps','ZombieRomanHealerProps','ZombieMechDiscoProps'];
+const ZOMBIE_TEMPLATES=[
+  {name:'basic',ru:'Обычный зомби',cls:'ZombieBasic',sheet:'ZombiePropertySheet',hp:270,speed:0.16,eat:100,cost:100,weight:4000,world:'modern',rig:'ZombieAnimRig_Modern',pop:'POPANIM_ZOMBIE_ZOMBIE_MODERN_BASIC'},
+  {name:'armor1',ru:'Конусоголовый',cls:'ZombieBasic',sheet:'ZombiePropertySheet',hp:640,speed:0.16,eat:100,cost:200,weight:2000,world:'modern',rig:'ZombieAnimRig_Modern',pop:'POPANIM_ZOMBIE_ZOMBIE_MODERN_BASIC'},
+  {name:'armor2',ru:'Ведроголовый',cls:'ZombieBasic',sheet:'ZombiePropertySheet',hp:1370,speed:0.16,eat:100,cost:300,weight:1000,world:'modern',rig:'ZombieAnimRig_Modern',pop:'POPANIM_ZOMBIE_ZOMBIE_MODERN_BASIC'},
+  {name:'gargantuar',ru:'Гаргантюа',cls:'ZombieGargantuar',sheet:'ZombieGargantuarProps',hp:3000,speed:0.09,eat:200,cost:2000,weight:200,world:'modern',rig:'ZombieAnimRig_Gargantuar',pop:'POPANIM_ZOMBIE_ZOMBIE_GARGANTUAR'},
+  {name:'imp',ru:'Чертёнок',cls:'ZombieImp',sheet:'ZombiePropertySheet',hp:180,speed:0.32,eat:100,cost:50,weight:1000,world:'modern',rig:'ZombieAnimRig_Imp',pop:'POPANIM_ZOMBIE_ZOMBIE_IMP'},
+  {name:'pharaoh',ru:'Фараон (Египет)',cls:'ZombiePharaoh',sheet:'ZombiePropertySheet',hp:500,speed:0.18,eat:100,cost:300,weight:800,world:'egypt',rig:'ZombieAnimRig_EgyptBasic',pop:'POPANIM_ZOMBIE_ZOMBIE_EGYPT_BASIC'},
+  {name:'pirate',ru:'Пират',cls:'ZombiePirate',sheet:'ZombiePropertySheet',hp:490,speed:0.18,eat:100,cost:150,weight:2000,world:'pirate',rig:'ZombieAnimRig_Pirate',pop:'POPANIM_ZOMBIE_ZOMBIE_PIRATE_BASIC'},
+  {name:'jetpack',ru:'Реактивный ранец (Будущее)',cls:'ZombieFutureJetpack',sheet:'ZombiePropertySheet',hp:1600,speed:0.16,eat:100,cost:400,weight:800,world:'future',rig:'ZombieAnimRig_Future',pop:'POPANIM_ZOMBIE_ZOMBIE_FUTURE_ROBOCON'},
+  {name:'dino',ru:'Юрский громила',cls:'ZombieDinoBully',sheet:'ZombiePropertySheet',hp:800,speed:0.2,eat:100,cost:250,weight:1200,world:'dino',rig:'ZombieAnimRig_Dino',pop:'POPANIM_ZOMBIE_ZOMBIE_DINO_BASIC'},
+  {name:'roman',ru:'Римский зомби',cls:'ZombieRoman',sheet:'ZombiePropertySheet',hp:1100,speed:0.15,eat:100,cost:400,weight:600,world:'renai',rig:'ZombieAnimRig_Roman',pop:'POPANIM_ZOMBIE_ZOMBIE_ROMAN_BASIC'},
+  {name:'yeti',ru:'Йети',cls:'ZombieTreasureYeti',sheet:'ZombieTreasureYetiProps',hp:1000,speed:0.22,eat:100,cost:500,weight:500,world:'iceage',rig:'ZombieAnimRig_Yeti',pop:'POPANIM_ZOMBIE_ZOMBIE_YETI'}
+];
+function customZombies(){ return M.byClass('ZombieType'); }
+function sheetOf(zNode){
+  const p=M.objdata(zNode),ref=getF(p,'Properties',''),info=rtidAlias(ref);
+  return info?M.byAlias(info.alias)[0]:null;
+}
+function zombieDefaults(tpl,alias){
+  const sheetAlias=alias+'_props';
+  return {z:{TypeName:alias,ZombieClass:tpl.cls,Properties:rtid(sheetAlias),ResourceGroups:['ZombieCustomGroup'],AnimRigClass:tpl.rig,PopAnim:tpl.pop,HomeWorld:tpl.world,BoardAlmanac:false},
+          s:{Hitpoints:tpl.hp,Speed:tpl.speed,EatDPS:tpl.eat,WavePointCost:tpl.cost,Weight:tpl.weight,Cost:tpl.cost,CanSpawnPlantFood:false,
+             ConditionImmunities:[],ArtCenter:{x:135,y:160},HitRect:{mX:0,mY:0,mWidth:42,mHeight:125},AttackRect:{mX:10,mY:10,mWidth:50,mHeight:125},ZombieStats:[],GroundTrackName:''}};
+}
+function renderTab3(){
+  curPanel=3; PANEL_FNS[3]={bind:[],act:[]};
+  let h='<div class="grid-side"><div>';
+  const list=customZombies();
+  let lb='<div class="row"><button class="btn sm primary" '+act(()=>{state.editZombie='__new__';renderAll();})+'>+ Создать зомби</button><span class="muted small">Найдено ZombieType: '+list.length+'</span></div>';
+  if(!list.length) lb+='<div class="empty">Кастомных зомби пока нет. Создайте пару <code>ZombieType</code> + <code>ZombiePropertySheet</code>.</div>';
+  list.forEach(o=>{
+    const alias=M.aliasOf(o.node),d=M.objdata(o.node),sh=sheetOf(o.node),sd=sh?M.objdata(sh.node):null;
+    lb+='<div class="list-item"><div class="list-head"><span class="chip purple">'+esc(alias)+'</span>'
+      +'<span class="muted small">'+esc(getF(d,'ZombieClass',''))+' · '+esc(sh?getF(sh.node,'objclass',''):'нет PropertySheet')+'</span>'
+      +'<span style="margin-left:auto"></span>'
+      +'<button class="btn sm" '+act(()=>{state.editZombie=alias;renderAll();})+'>✎ Изменить</button>'
+      +'<button class="btn sm" '+act(()=>{
+          let na=alias+'_copy',n=2; while(M.byAlias(na).length) na=alias+'_copy'+n++;
+          const nd=JSON.parse(JSON.stringify(js(o.node))); nd.aliases=[na]; nd.objdata.TypeName=na;
+          const oldRef=getF(nd.objdata,'Properties',''),oi=rtidAlias(oldRef);
+          if(oi){ let sa=na+'_props',k=2; while(M.byAlias(sa).length) sa=na+'_props'+k++;
+            if(sh){ const sd2=JSON.parse(JSON.stringify(js(sh.node))); sd2.aliases=[sa]; M.addObj(sa,sd2.objclass,sd2.objdata); }
+            nd.objdata.Properties=rtid(sa);
+          }
+          M.addObj(na,nd.objclass,nd.objdata); state.editZombie=na; renderAll(); toast('Дубликат создан: '+na);
+        })+'>⧉</button>'
+      +'<button class="btn sm danger" '+act(()=>confirmBox('Удалить зомби?','Удалить ZombieType "'+alias+'" и связанный PropertySheet?',()=>{
+          M.delObj(o.node); if(sh) M.delObj(sh.node); if(state.editZombie===alias) state.editZombie=null; renderAll();
+        }))+'>✕</button></div>'
+      +'<div class="row small muted"><span>HP <b>'+esc(sd?getF(sd,'Hitpoints','?'):'?')+'</b></span><span>Скорость <b>'+esc(sd?getF(sd,'Speed','?'):'?')+'</b></span>'
+      +'<span>Урон <b>'+esc(sd?getF(sd,'EatDPS','?'):'?')+'</b></span><span>Очки <b>'+esc(sd?getF(sd,'WavePointCost','?'):'?')+'</b></span>'
+      +'<button class="btn sm amber" style="margin-left:auto" '+act(()=>{
+          const w=state.selectedWave, ar=wavesArr();
+          if(ar&&ar.items[w]){
+            const acts=waveActionNodes(w),main=acts.find(x=>isSpawnAction(x.node));
+            if(main){ arrPush(ensureArr(M.objdata(main.node),'Zombies'),{Type:rtid(alias)}); state.activeTab=4; renderAll(); toast('Добавлен в волну '+(w+1)); }
+            else { addWave(); const nacts=waveActionNodes(state.selectedWave).find(x=>isSpawnAction(x.node));
+              if(nacts){ arrPush(ensureArr(M.objdata(nacts.node),'Zombies'),{Type:rtid(alias)}); state.activeTab=4; renderAll(); toast('Создана волна '+(state.selectedWave+1)); } }
+          }
+        })+'>В волну '+(state.selectedWave+1)+'</button></div></div>';
+  });
+  h+=card('Список кастомных зомби','🧟','ZombieType + PropertySheet',lb)+'</div><div>';
+  /* Editor form */
+  let eb='';
+  if(!state.editZombie) eb='<div class="empty">Выберите зомби слева или создайте нового</div>';
+  else if(state.editZombie==='__new__'){
+    eb='<div class="row">'+comboField({label:'Базовый шаблон',value:'basic',list:ZOMBIE_TEMPLATES.map(t=>t.name),ru:Object.fromEntries(ZOMBIE_TEMPLATES.map(t=>[t.name,t.ru])),set:v=>state.newTpl=v})
+      +textField({label:'ID алиас (латиница)',value:state.newAlias||'my_zombie',set:v=>state.newAlias=v})+'</div>'
+      +'<div class="note small">Шаблон задаёт стартовые значения. Имя алиаса должно быть уникальным и содержать только латинские буквы, цифры и <code>_</code>. В волнах кастомные зомби ссылаются как <code>'+esc(rtid('my_zombie'))+'</code>.</div>'
+      +'<button class="btn primary" '+act(()=>{
+          let alias=(state.newAlias||'my_zombie').trim().replace(/[^A-Za-z0-9_]/g,'_');
+          if(!alias) alias='my_zombie';
+          if(M.byAlias(alias).length){ toast('Алиас уже существует','й'); return; }
+          const tpl=ZOMBIE_TEMPLATES.find(t=>t.name===(state.newTpl||'basic'))||ZOMBIE_TEMPLATES[0];
+          const def=zombieDefaults(tpl,alias);
+          M.addObj(alias,'ZombieType',def.z);
+          M.addObj(alias+'_props',tpl.sheet,def.s);
+          state.editZombie=alias; renderAll(); toast('Зомби '+alias+' создан');
+        })+'>✓ Создать пару объектов</button>';
+  } else {
+    const zo=M.byAlias(state.editZombie)[0];
+    if(!zo){ state.editZombie=null; return renderTab3(); }
+    const zd=M.objdata(zo.node),sh=sheetOf(zo.node),sd=sh?M.objdata(sh.node):null;
+    eb+='<div class="row">'+textField({label:'Alias',value:M.aliasOf(zo.node),hint:'латиница',set:v=>{
+        const al=ensureArr(zo.node,'aliases'); al.items[0].value=mk(v.replace(/[^A-Za-z0-9_]/g,'_')); renderAll();
+      }})+textField({label:'TypeName',value:getF(zd,'TypeName',''),set:v=>setF(zd,'TypeName',v)})+'</div>';
+    eb+='<div class="row">'+comboField({label:'ZombieClass',value:getF(zd,'ZombieClass','ZombieBasic'),list:Array.from(new Set(ZOMBIE_TEMPLATES.map(t=>t.cls))),set:v=>setF(zd,'ZombieClass',v)})
+      +selectField({label:'Класс PropertySheet',value:sh?getF(sh.node,'objclass','ZombiePropertySheet'):'ZombiePropertySheet',options:ZOMBIE_SHEET_CLASSES.map(x=>({value:x,label:x})),set:v=>{if(sh) setF(sh.node,'objclass',v);}})+'</div>';
+    eb+='<div class="row">'+textField({label:'Properties (RTID)',value:getF(zd,'Properties',''),hint:'ссылка на лист',set:v=>setF(zd,'Properties',v)})
+      +textField({label:'HomeWorld',value:getF(zd,'HomeWorld',''),set:v=>setF(zd,'HomeWorld',v)})+'</div>';
+    eb+='<div class="row">'+textField({label:'AnimRigClass',value:getF(zd,'AnimRigClass',''),set:v=>setF(zd,'AnimRigClass',v)})
+      +textField({label:'PopAnim',value:getF(zd,'PopAnim',''),set:v=>setF(zd,'PopAnim',v)})+'</div>';
+    if(sd){
+      eb+='<div class="divider"></div><div class="row">'
+        +numField({label:'Hitpoints',value:getF(sd,'Hitpoints',270),step:10,set:v=>setF(sd,'Hitpoints',v)})
+        +numField({label:'Speed',value:getF(sd,'Speed',0.16),step:0.01,set:v=>setF(sd,'Speed',v)})
+        +numField({label:'EatDPS',value:getF(sd,'EatDPS',100),step:10,set:v=>setF(sd,'EatDPS',v)})
+        +numField({label:'WavePointCost',value:getF(sd,'WavePointCost',100),step:10,set:v=>setF(sd,'WavePointCost',v)})
+        +numField({label:'Weight',value:getF(sd,'Weight',4000),step:100,set:v=>setF(sd,'Weight',v)})
+        +numField({label:'Cost',value:getF(sd,'Cost',150),step:10,set:v=>setF(sd,'Cost',v)})+'</div>';
+      eb+='<div class="row">'
+        +checkField({label:'CanSpawnPlantFood',value:!!getF(sd,'CanSpawnPlantFood'),set:v=>setF(sd,'CanSpawnPlantFood',v)})
+        +textField({label:'Helm',value:getF(sd,'Helm','none'),set:v=>setF(sd,'Helm',v)})
+        +numField({label:'HelmHitpoints',value:getF(sd,'HelmHitpoints',0),step:10,set:v=>setF(sd,'HelmHitpoints',v)})+'</div>';
+      eb+='<div class="subbox"><div class="subbox-title">Иммунитеты (ConditionImmunities)</div>'
+        +'<div class="row">'+['freeze','chill','knockback','butter','kerchief','frozen','iceball'].map(c=>{
+            const arr=ensureArr(sd,'ConditionImmunities');
+            const has=arr.items.some(it=>getF(it.value,'Condition')===c);
+            return checkField({label:c,value:has,set:v=>{
+              if(v){ if(!has) arrPush(arr,{Condition:c,Duration:3.4028235e38}); }
+              else { for(let i=arr.items.length-1;i>=0;i--) if(getF(arr.items[i].value,'Condition')===c) arrRemove(arr,i); }
+            }});
+          }).join('')+'</div>'
+        +'<div class="small muted">Подтверждено в игре: <code>freeze</code>, <code>chill</code>. Остальные условия можно задать вручную ниже.</div>'
+        +genericRows({arr:ensureArr(sd,'ConditionImmunities'),defaults:{Condition:'freeze',Duration:3.4028235e38},
+          fields:[{key:'Condition',label:'Condition'},{key:'Duration',label:'Duration',type:'num',step:1}],addLabel:'Добавить иммунитет'})+'</div>';
+      eb+='<div class="subbox"><div class="subbox-title">Дополнительные поля листа (JSON)</div>'
+        +'<textarea rows="5" '+bind(el=>{try{const o=JSON.parse(el.value); if(o&&typeof o==='object'){Object.keys(o).forEach(k=>setF(sd,k,o[k]));}}catch(_){}})+'>'
+        +esc(JSON.stringify(Object.fromEntries(sd.entries.filter(e=>!['Hitpoints','Speed','EatDPS','WavePointCost','Weight','Cost','CanSpawnPlantFood','Helm','HelmHitpoints','ConditionImmunities'].includes(e.key)).map(e=>[e.key,js(e.value)])),null,2))+'</textarea>'
+        +'<div class="small muted">Поля выше редактируются напрямую; этот блок показывает прочие сохранённые поля (ArtCenter, HitRect, ZombieStats и т.д.).</div></div>';
+    } else eb+='<div class="note danger">Не найден объект PropertySheet по ссылке Properties. Создайте его вручную через «Новый уровень» или исправьте RTID.</div>';
+  }
+  h+=card('Редактор зомби','⚒','ZombieType + ZombiePropertySheet',eb)+'</div></div>';
+  h+='<div class="note small">Проверено по игровым исходникам: <code>ZombieType</code> содержит <code>TypeName, ZombieClass, Properties, ResourceGroups, AnimRigClass, PopAnim, HomeWorld</code>; <code>ZombiePropertySheet</code> содержит <code>Hitpoints, Speed, EatDPS, WavePointCost, Weight, Cost, ConditionImmunities, ArtCenter, HitRect, AttackRect, ZombieStats</code>. Специализированные классы (<code>ZombieGargantuarProps</code>, <code>ZombieTreasureYetiProps</code>, <code>ZombieModernNewspaperProps</code>, …) существуют в игре.</div>';
+  return h;
+}
+
+/* ============================================================
+   Вкладка 5: Волны и события (WaveManager)
+  ============================================================ */
+const ZOMBIE_COST={
+  tutorial:100,tutorial_armor1:200,tutorial_armor2:300,tutorial_armor4:200,tutorial_imp:50,tutorial_gargantuar:2000,
+  mummy:100,mummy_armor1:200,mummy_armor2:300,mummy_armor4:200,pharaoh:300,tomb_raiser:400,explorer:500,
+  pirate:150,pirate_armor1:250,pirate_armor2:350,pirate_captain:400,
+  cowboy:150,cowboy_armor1:250,cowboy_armor2:350,west_bull:500,chicken_farmer:400,
+  kongfu_basic:150,kongfu_basic_armor1:250,kongfu_basic_armor2:350,kongfu_gong:400,
+  future:200,future_armor1:300,future_armor2:400,future_jetpack:500,future_jetpack_disco:600,future_gargantuar:2000,
+  dark:200,dark_armor1:300,dark_armor2:400,dark_wizard:600,dark_juggler:500,
+  beach:200,beach_armor1:300,beach_armor2:400,beach_snorkel:400,beach_surfer:500,beach_octopus:600,
+  iceage:200,iceage_armor1:300,iceage_armor2:400,iceage_troglobite:500,iceage_hunter:500,yeti:500,
+  skycity:200,skycity_armor1:300,skycity_armor2:400,skycity_electric:500,
+  lostcity:200,lostcity_armor1:300,lostcity_armor2:400,lostcity_excavator:500,lostcity_relichunter:500,
+  eighties:100,eighties_armor1:200,eighties_armor2:300,eighties_punk:300,eighties_glitter:300,eighties_mc:300,eighties_breakdancer:400,eighties_arcade:500,eighties_boombox:600,
+  dino:200,dino_armor1:300,dino_armor2:400,dino_bully:500,
+  modern_newspaper:400,modern_allstar:600,modern_superfanimp:100,modern_balloon:300,modern_miner:400,
+  roman:200,roman_armor1:300,roman_armor2:400,roman_healer:500,renai_worker:200,renai_armor1:300,renai_armor2:400
+};
+const WAVE_EVENTS=[
+  {cls:'SpawnModernPortalsWaveActionProps',label:'Порталы (SpawnModernPortalsWaveActionProps)',def:{PortalType:'egypt',PortalRow:2,PortalColumn:7,SpawnSoundID:''}},
+  {cls:'SpawnZombiesFromGroundSpawnerProps',label:'Засада из-под земли (SpawnZombiesFromGroundSpawnerProps)',def:{ColumnStart:2,ColumnEnd:9,Zombies:[{Type:rtid('tutorial')}]}},
+  {cls:'SpawnGravestonesWaveActionProps',label:'Спавн могил (SpawnGravestonesWaveActionProps)',def:{GravestoneTypeName:'gravestone_egypt',GravestoneCount:3}},
+  {cls:'SpawnGridItemsWaveActionProps',label:'Спавн объектов (SpawnGridItemsWaveActionProps)',def:{GridItemTypeName:'goldtile',SpawnEffectAnimID:''}},
+  {cls:'ModifyConveyorWaveActionProps',label:'Изменение конвейера (ModifyConveyorWaveActionProps)',def:{Add:[],Remove:[]}},
+  {cls:'FrostWindWaveActionProps',label:'Ледяной ветер (FrostWindWaveActionProps)',def:{}},
+  {cls:'StormZombieSpawnerProps',label:'Шторм зомби (StormZombieSpawnerProps)',def:{Zombies:[]}},
+  {cls:'RaidingPartyZombieSpawnerProps',label:'Рейд (RaidingPartyZombieSpawnerProps)',def:{Zombies:[]}}
+];
+function wmModule(){ return M.byClass('WaveManagerModuleProperties')[0]||null; }
+function wmProps(){ return M.byClass('WaveManagerProperties')[0]||null; }
+function wavesArr(){ const w=wmProps(); return w?ensureArr(M.objdata(w.node),'Waves'):null; }
+function waveRefNode(w){ const a=wavesArr(); return a&&a.items[w]?a.items[w].value:null; }
+function waveActionNodes(w){
+  const ar=waveRefNode(w); if(!ar||ar.t!=='arr') return [];
+  return ar.items.map(it=>{
+    const info=rtidAlias(js(it.value)),found=info?M.byAlias(info.alias)[0]:null;
+    return {ref:js(it.value),node:found?found.node:null,entry:it};
+  }).filter(x=>x.node);
+}
+function isSpawnAction(n){ return /^SpawnZombies/.test(getF(n,'objclass','')); }
+function zombiePointCost(code){
+  const z=M.byAlias(code)[0];
+  if(z){ const sh=sheetOf(z.node); if(sh) return num(getF(M.objdata(sh.node),'WavePointCost',100),100); }
+  return ZOMBIE_COST[code]!=null?ZOMBIE_COST[code]:100;
+}
+function waveCost(w){
+  let total=0,unknown=false;
+  waveActionNodes(w).forEach(a=>{
+    ensureArr(M.objdata(a.node),'Zombies').items.forEach(it=>{
+      const info=rtidAlias(getF(it.value,'Type','')); const code=info?info.alias:'';
+      if(ZOMBIE_COST[code]==null&&!M.byAlias(code).length) unknown=true;
+      total+=zombiePointCost(code);
+    });
+  });
+  return {total,unknown};
+}
+function ensureWaves(){
+  const mm=M.ensureModule('NewWaves','WaveManagerModuleProperties',{WaveManagerProps:rtid('WaveManagerProps'),ManualStartup:false,DynamicZombies:[]});
+  const wp=M.ensureModule('WaveManagerProps','WaveManagerProperties',{FlagWaveInterval:3,WaveCount:0,WaveSpendingPoints:100,WaveSpendingPointIncrement:100,ZombieCountdownFirstWaveSecs:2,SuppressFlagZombie:false,Waves:[]});
+  return {mm,wp};
+}
+function addWave(){
+  ensureWaves();
+  const a=wavesArr(); let n=a.items.length+1, alias='Wave'+n;
+  while(M.byAlias(alias).length){ n++; alias='Wave'+n; }
+  M.addObj(alias,'SpawnZombiesJitteredWaveActionProps',{Zombies:[{Type:rtid('tutorial')}],AdditionalPlantfood:0});
+  arrPush(a,[]);
+  a.items[a.items.length-1].value=mk([rtid(alias)]);
+  setF(M.objdata(wmProps().node),'WaveCount',a.items.length);
+  state.selectedWave=a.items.length-1; renderAll();
+}
+function deleteWave(w){
+  const a=wavesArr(); if(!a||!a.items[w]) return;
+  const acts=waveActionNodes(w);
+  arrRemove(a,w);
+  acts.forEach(ac=>{
+    const info=rtidAlias(ac.ref),still=a.items.some(it=>js(it.value).some(r=>r===ac.ref));
+    if(!still&&info) M.byAlias(info.alias).forEach(o=>M.delObj(o.node));
+  });
+  setF(M.objdata(wmProps().node),'WaveCount',a.items.length);
+  state.selectedWave=Math.max(0,Math.min(state.selectedWave,a.items.length-1));
+  renderAll();
+}
+const DIFFS={
+  easy:{ru:'Лёгкая',base:100,inc:70,maxZ:3,flags:4,extra:100},
+  normal:{ru:'Обычная',base:150,inc:110,maxZ:5,flags:4,extra:200},
+  hard:{ru:'Сложная',base:250,inc:170,maxZ:8,flags:3,extra:400},
+  extreme:{ru:'Экстрим',base:400,inc:260,maxZ:12,flags:3,extra:700}
+};
+function generateWaves(count,diffKey){
+  const diff=DIFFS[diffKey]||DIFFS.normal;
+  const stage=M.getDef('StageModule','');
+  const world=WORLD_WIKI.find(w=>stage.includes(w.stage));
+  let pool=(world?world.zombies:['tutorial','tutorial_armor1','tutorial_armor2']).filter(c=>ZOMBIE_CODES.includes(c));
+  pool=pool.concat(customZombies().map(o=>M.aliasOf(o.node)).filter(Boolean));
+  if(!pool.length) pool=['tutorial','tutorial_armor1','tutorial_armor2'];
+  const a=wavesArr();
+  // remove old wave objects
+  const oldRefs=[]; for(let w=0;w<a.items.length;w++) waveActionNodes(w).forEach(x=>oldRefs.push(x));
+  a.items=[];
+  oldRefs.forEach(ac=>{const info=rtidAlias(ac.ref); if(info) M.byAlias(info.alias).forEach(o=>M.delObj(o.node));});
+  for(let w=0;w<count;w++){
+    const flag=(w+1)%diff.flags===0||w===count-1;
+    let budget=diff.base+diff.inc*w+(flag?diff.extra:0);
+    const zombies=[]; let n=0;
+    const sortedPool=[...pool].sort((x,y)=>zombiePointCost(x)-zombiePointCost(y));
+    while(budget>=Math.min(...pool.map(zombiePointCost))&&n<diff.maxZ){
+      const affordable=sortedPool.filter(c=>zombiePointCost(c)<=budget);
+      if(!affordable.length) break;
+      let code=affordable[Math.floor(Math.random()*affordable.length)];
+      if(Math.random()<0.35&&affordable.length>1) code=affordable[affordable.length-1];
+      budget-=zombiePointCost(code);
+      const z={Type:rtid(code)};
+      if(Math.random()<0.75) z.Row=String(1+Math.floor(Math.random()*5));
+      zombies.push(z); n++;
+    }
+    if(!zombies.length) zombies.push({Type:rtid(pool[0]),Row:'3'});
+    let alias='Wave'+(w+1),k=2; while(M.byAlias(alias).length) alias='Wave'+(w+1)+'_'+k++;
+    const data={Zombies:zombies,AdditionalPlantfood:flag?1:0};
+    M.addObj(alias,'SpawnZombiesJitteredWaveActionProps',data);
+    const refs=[rtid(alias)];
+    if(flag&&world&&w>0){
+      const evAlias='Portals'+(w+1);
+      M.addObj(evAlias,'SpawnModernPortalsWaveActionProps',{PortalType:world.stage.replace('Stage','').toLowerCase(),PortalRow:2,PortalColumn:7,SpawnSoundID:''});
+      refs.push(rtid(evAlias));
+    } else if((diffKey==='hard'||diffKey==='extreme')&&w>1&&w%3===0){
+      const evAlias='Ambush'+(w+1);
+      M.addObj(evAlias,'SpawnZombiesFromGroundSpawnerProps',{ColumnStart:2,ColumnEnd:9,Zombies:[{Type:rtid(pool[0]),Row:String(1+Math.floor(Math.random()*5))}]});
+      refs.push(rtid(evAlias));
+    }
+    arrPush(a,refs);
+  }
+  const d=M.objdata(wmProps().node);
+  setF(d,'WaveCount',count);
+  setF(d,'FlagWaveInterval',diff.flags);
+  setF(d,'WaveSpendingPoints',diff.base);
+  setF(d,'WaveSpendingPointIncrement',diff.inc);
+  state.selectedWave=0; renderAll(); toast('Сгенерировано волн: '+count+' ('+diff.ru+')');
+}
+function renderTab4(){
+  curPanel=4; PANEL_FNS[4]={bind:[],act:[]};
+  const mm=wmModule(),wp=wmProps(),a=wavesArr();
+  const customAliases=customZombies().map(o=>M.aliasOf(o.node)).filter(Boolean);
+  const allZombieChoices=Array.from(new Set(ZOMBIE_CODES.concat(customAliases)));
+  let h='<div class="grid2"><div>';
+  /* WaveManager settings */
+  let wb='<div class="row">'+checkField({label:'WaveManagerModuleProperties (NewWaves)',value:!!mm,set:v=>{
+      if(v) ensureWaves(); else { M.removeModule('NewWaves','WaveManagerModuleProperties'); M.removeModule('WaveManagerProps','WaveManagerProperties'); }
+      renderAll();
+    }})+'</div>';
+  if(mm){
+    const d=M.objdata(mm.node);
+    wb+='<div class="row">'+textField({label:'WaveManagerProps',value:getF(d,'WaveManagerProps',rtid('WaveManagerProps')),set:v=>setF(d,'WaveManagerProps',v)})
+      +checkField({label:'ManualStartup',value:!!getF(d,'ManualStartup'),set:v=>setF(d,'ManualStartup',v)})+'</div>';
+    wb+='<div class="subbox"><div class="subbox-title">DynamicZombies — пул случайных зомби между волнами</div>'
+      +genericRows({arr:ensureArr(d,'DynamicZombies'),defaults:{StartingWave:1,StartingPoints:0,PointIncrementPerWave:0,ZombiePool:[]},
+        fields:[{key:'StartingWave',label:'StartingWave',type:'num',step:1},{key:'StartingPoints',label:'StartingPoints',type:'num',step:10},
+          {key:'PointIncrementPerWave',label:'PointIncrementPerWave',type:'num',step:10}],
+        addLabel:'Добавить группу'})
+      +'</div>';
+    ensureArr(d,'DynamicZombies').items.forEach((it,idx)=>{
+      const od=it.value;
+      wb+='<div class="small muted" style="margin:4px 0 8px 8px">Зомби в группе '+(idx+1)+': '
+        +stringArrayHtml(ensureArr(od,'ZombiePool'),allZombieChoices,ZOMBIE_RU)+'</div>';
+    });
+  }
+  if(wp){
+    const d=M.objdata(wp.node);
+    wb+='<div class="divider"></div><div class="row">'
+      +numField({label:'FlagWaveInterval',value:getF(d,'FlagWaveInterval',3),step:1,min:1,set:v=>setF(d,'FlagWaveInterval',v)})
+      +numField({label:'WaveCount',value:getF(d,'WaveCount',a?a.items.length:0),step:1,min:0,set:v=>setF(d,'WaveCount',v)})
+      +numField({label:'WaveSpendingPoints',value:getF(d,'WaveSpendingPoints',100),step:10,set:v=>setF(d,'WaveSpendingPoints',v)})
+      +numField({label:'WaveSpendingPointIncrement',value:getF(d,'WaveSpendingPointIncrement',100),step:10,set:v=>setF(d,'WaveSpendingPointIncrement',v)})
+      +numField({label:'ZombieCountdownFirstWaveSecs',value:getF(d,'ZombieCountdownFirstWaveSecs',2),step:0.5,set:v=>setF(d,'ZombieCountdownFirstWaveSecs',v)})
+      +checkField({label:'SuppressFlagZombie',value:!!getF(d,'SuppressFlagZombie'),set:v=>setF(d,'SuppressFlagZombie',v)})+'</div>';
+  }
+  h+=card('WaveManagerModuleProperties / WaveManagerProperties','⚙️','глобальные параметры волн',wb)+'</div><div>';
+  /* Generator */
+  let gb='<div class="row">'+numField({label:'Количество волн',value:state.genCount||8,step:1,min:1,max:60,set:v=>state.genCount=v})
+    +selectField({label:'Сложность',value:state.genDiff||'normal',options:Object.keys(DIFFS).map(k=>({value:k,label:DIFFS[k].ru})),set:v=>state.genDiff=v})+'</div>';
+  gb+='<button class="btn amber" '+act(()=>{
+      const doGen=()=>generateWaves(Math.max(1,Math.min(60,Number(state.genCount)||8)),state.genDiff||'normal');
+      if(a&&a.items.length) confirmBox('Сгенерировать волны?','Существующие волны и их действия будут заменены.',doGen); else doGen();
+    })+'>✨ Умный генератор волн</button>';
+  gb+='<div class="note small">Генератор учитывает выбранный <code>StageModule</code>, сложность, флаговые волны и ваших кастомных зомби.</div>';
+  h+=card('Умный генератор','🤖','по миру и сложности',gb)+'</div></div>';
+  /* Wave list + editor */
+  let wl='';
+  if(!a||!a.items.length) wl='<div class="empty">Волн пока нет. Нажмите «+ Волна» или запустите генератор.</div>';
+  a&&a.items.forEach((_,i)=>{
+    const flag=!!(wp&&(((i+1)%Math.max(1,num(getF(M.objdata(wp.node),'FlagWaveInterval',3),3))===0)||i===a.items.length-1));
+    const acts=waveActionNodes(i);
+    const zc=acts.reduce((s,x)=>s+ensureArr(M.objdata(x.node),'Zombies').items.length,0);
+    const cost=waveCost(i);
+    const summary=acts.map(x=>{
+      const oc=getF(x.node,'objclass','');
+      if(isSpawnAction(x.node)) return ensureArr(M.objdata(x.node),'Zombies').items.map(it=>{
+        const inf=rtidAlias(getF(it.value,'Type','')); return (inf?inf.alias:'?')+(getF(it.value,'Row')?'[ряд '+getF(it.value,'Row')+']':'');
+      }).join(', ');
+      return oc;
+    }).join(' · ')||'пусто';
+    wl+='<div class="wave-item '+(i===state.selectedWave?'on':'')+' '+(flag?'flag':'')+'" '+act(()=>{state.selectedWave=i;renderAll();})+'>'
+      +'<span class="wave-num">'+(flag?'🚩':'')+' #'+(i+1)+'</span>'
+      +'<span class="wave-summary" title="'+esc(summary)+'">'+esc(summary)+'</span>'
+      +'<span class="chip">'+zc+' зомби</span>'
+      +'<span class="wave-cost" title="'+(cost.unknown?'часть кодов не из базы, оценка 100 очков':'')+'">≈'+cost.total+' очк.</span></div>';
+  });
+  let wedit='';
+  if(a&&a.items[state.selectedWave]){
+    const wi=state.selectedWave, acts=waveActionNodes(wi);
+    const main=acts.find(x=>isSpawnAction(x.node));
+    const events=acts.filter(x=>!isSpawnAction(x.node));
+    wedit+='<div class="list-head"><span class="chip amber">Волна '+(wi+1)+'</span>'
+      +'<button class="btn sm" '+act(()=>{addWave();state.selectedWave=a.items.length-1;renderAll();})+'>+ Волна</button>'
+      +'<button class="btn sm" '+act(()=>{
+          const refs=waveRefNode(wi); const clone=JSON.parse(JSON.stringify(js(refs)));
+          let idx=a.items.length+1,al='Wave'+idx; while(M.byAlias(al).length){idx++;al='Wave'+idx;}
+          acts.forEach(x=>{let na=al+(x===main?'':'_ev'+Math.random().toString(36).slice(2,5)); const d=JSON.parse(JSON.stringify(js(x.node))); d.aliases=[na]; M.addObj(na,d.objclass,d.objdata); clone.push(rtid(na));});
+          arrPush(a,clone); setF(M.objdata(wmProps().node),'WaveCount',a.items.length); state.selectedWave=a.items.length-1; renderAll();
+        })+'>⧉ Дублировать</button>'
+      +'<button class="btn sm danger" '+act(()=>deleteWave(wi))+'>🗑 Удалить волну</button></div>';
+    if(main){
+      const d=M.objdata(main.node);
+      wedit+='<div class="subbox"><div class="subbox-title">Зомби волны · '+esc(getF(main.node,'objclass',''))+' <span class="chip">'+esc(M.aliasOf(main.node))+'</span></div>'
+        +genericRows({arr:ensureArr(d,'Zombies'),defaults:{Type:rtid('tutorial'),Row:'1'},
+          fields:[
+            {key:'Type',label:'Код зомби',type:'combo',list:allZombieChoices,ru:ZOMBIE_RU},
+            {key:'Row',label:'Ряд',type:'select',options:[{value:'',label:'Случайный'}].concat([1,2,3,4,5].map(r=>({value:String(r),label:'Ряд '+r}))),emptyToNull:true}
+          ],addLabel:'Добавить зомби',titleFn:o=>{const inf=rtidAlias(getF(o,'Type',''));return (inf?inf.alias:'?')+' · '+(ZOMBIE_COST[inf?inf.alias:'']||100)+' очк.';}})
+        +'<div class="row" style="margin-top:8px">'
+        +numField({label:'AdditionalPlantfood',value:getF(d,'AdditionalPlantfood',0),step:1,set:v=>setF(d,'AdditionalPlantfood',v)})
+        +textField({label:'ZombieSpawnPattern',value:getF(d,'ZombieSpawnPattern',''),set:v=>setF(d,'ZombieSpawnPattern',v)})+'</div></div>';
+    } else wedit+='<div class="note danger">В этой волне нет основного действия спавна зомби.</div>';
+    wedit+='<div class="subbox"><div class="subbox-title">События волны ('+events.length+')</div>';
+    events.forEach((ev,ei)=>{
+      const d=M.objdata(ev.node);
+      wedit+='<div class="list-item"><div class="list-head"><span class="chip purple">'+esc(getF(ev.node,'objclass',''))+'</span><span class="mono muted">'+esc(M.aliasOf(ev.node))+'</span>'
+        +'<button class="btn sm danger" style="margin-left:auto" '+act(()=>{
+          const rr=waveRefNode(wi);
+          for(let k=rr.items.length-1;k>=0;k--) if(js(rr.items[k].value)===ev.ref) arrRemove(rr,k);
+          M.delObj(ev.node); renderAll();
+        })+'>✕</button></div>'
+        +'<div class="row">'+Object.keys(js(d)).map(k=>{
+            const v=getF(d,k);
+            if(typeof v==='number') return numField({label:k,value:v,step:1,set:x=>setF(d,k,x)});
+            if(typeof v==='boolean') return checkField({label:k,value:v,set:x=>setF(d,k,x)});
+            if(Array.isArray(v)) return '<div class="field"><label>'+esc(k)+' (массив)</label><textarea rows="2" '+bind(el=>{try{setF(d,k,JSON.parse(el.value));}catch(_){}})+'>'+esc(JSON.stringify(v))+'</textarea></div>';
+            return textField({label:k,value:String(v==null?'':v),set:x=>setF(d,k,x)});
+          }).join('')+'</div></div>';
+    });
+    wedit+='<div class="row">'+selectField({label:'Привязать событие волны',value:'',options:[{value:'',label:'— выберите событие —'}].concat(WAVE_EVENTS.map(e=>({value:e.cls,label:e.label}))),set:v=>{
+        if(!v) return;
+        const spec=WAVE_EVENTS.find(e=>e.cls===v);
+        let al='Ev'+(wi+1)+'_'+spec.cls.replace(/Props$/,'');
+        let k=2; while(M.byAlias(al).length) al+='_'+k++;
+        M.addObj(al,spec.cls,JSON.parse(JSON.stringify(spec.def)));
+        arrPush(waveRefNode(wi),rtid(al)); renderAll();
+      }})+'</div></div>';
+  }
+  h+='<div class="grid-side"><div>'+card('Список волн','📜','флаговые отмечены 🚩',wl)+'</div><div>'
+    +card('Редактор выбранной волны','✏️','',wedit)+'</div></div>';
+  return h;
+}
+
+/* ============================================================
+   Валидатор и подсветка JSON
+  ============================================================ */
+function validateLevel(){
+  const issues=[];
+  const def=M.def();
+  if(!def) issues.push({sev:'error',text:'Отсутствует объект LevelDefinition.'});
+  else {
+    const st=M.getDef('StageModule','');
+    if(!st) issues.push({sev:'error',text:'Не задан StageModule в LevelDefinition.'});
+    else if(!rtidAlias(st)) issues.push({sev:'warn',text:'StageModule не похож на RTID(...@LevelModules).'});
+    const sun=M.getDef('StartingSun');
+    if(sun==null||Number(sun)<0) issues.push({sev:'warn',text:'StartingSun не задан или отрицательный.'});
+  }
+  const aliases=M.allAliases();
+  // duplicate aliases
+  const seen={}; M.all().forEach(o=>M.aliasesOf(o.node).forEach(a=>{seen[a]=(seen[a]||0)+1;}));
+  Object.keys(seen).filter(a=>seen[a]>1).forEach(a=>issues.push({sev:'error',text:'Повторяющийся алиас: '+a}));
+  // broken RTIDs to CurrentLevel / .
+  const broken=new Set();
+  function scan(n){ if(n.t==='lit'){ const v=js(n.raw); if(typeof v==='string'){ const m=/RTID\(\s*([^@)]+)\s*@(CurrentLevel|\.)\s*\)/.exec(v); if(m&&!aliases.has(m[1].trim())) broken.add(m[1].trim()); } }
+    else if(n.t==='obj') n.entries.forEach(e=>scan(e.value));
+    else if(n.t==='arr') n.items.forEach(e=>scan(e.value)); }
+  if(M.root) scan(M.root);
+  broken.forEach(a=>issues.push({sev:'error',text:'RTID ссылается на несуществующий алиас в текущем уровне: '+a}));
+  // waves
+  const a=wavesArr();
+  const hasWaves=a&&a.items.length>0;
+  let waveZombies=0;
+  if(hasWaves) for(let i=0;i<a.items.length;i++) waveActionNodes(i).forEach(x=>waveZombies+=ensureArr(M.objdata(x.node),'Zombies').items.length);
+  if(hasWaves&&waveZombies>0&&!M.moduleEnabled('WaveManagerModuleProperties'))
+    issues.push({sev:'error',text:'В волнах есть зомби, но модуль WaveManagerModuleProperties (NewWaves) не подключён в Modules.'});
+  if(wpOrNull()&&a){
+    const d=M.objdata(wpOrNull().node),wc=num(getF(d,'WaveCount',0),0),fi=num(getF(d,'FlagWaveInterval',3),3);
+    if(wc!==a.items.length) issues.push({sev:'warn',text:'WaveCount ('+wc+') не совпадает с числом волн ('+a.items.length+').'});
+    if(fi>a.items.length&&a.items.length) issues.push({sev:'warn',text:'FlagWaveInterval ('+fi+') больше количества волн.'});
+  }
+  // seed bank
+  const sbp=M.byClass('SeedBankProperties')[0],cbp=M.byClass('ConveyorSeedBankProperties')[0];
+  if(sbp&&getF(M.objdata(sbp.node),'SelectionMethod')==='preset'&&!ensureArr(M.objdata(sbp.node),'PresetPlantList').items.length)
+    issues.push({sev:'error',text:'Выбран режим preset, но PresetPlantList пуст.'});
+  if(cbp&&!ensureArr(M.objdata(cbp.node),'InitialPlantList').items.length)
+    issues.push({sev:'warn',text:'Конвейерная лента не содержит ни одного растения.'});
+  if(!sbp&&!cbp) issues.push({sev:'warn',text:'Не подключён банк семян (SeedBankProperties / ConveyorSeedBankProperties).'});
+  // star conditions
+  const sm=starModule();
+  if(sm) starChallenges().forEach(({g,arr})=>arr.items.forEach(it=>{
+    const inf=rtidAlias(js(it.value));
+    if(!inf||!aliases.has(inf.alias)) issues.push({sev:'error',text:'В наборе звёзд '+(g+1)+' отсутствует условие '+js(it.value)});
+  }));
+  // custom zombie sheets
+  customZombies().forEach(z=>{
+    const sh=sheetOf(z.node);
+    if(!sh) issues.push({sev:'error',text:'У зомби "'+M.aliasOf(z.node)+'" не найден PropertySheet: '+getF(M.objdata(z.node),'Properties','')});
+    if(!/^[A-Za-z0-9_]+$/.test(M.aliasOf(z.node)||'')) issues.push({sev:'warn',text:'Алиас зомби "'+M.aliasOf(z.node)+'" содержит недопустимые символы.'});
+  });
+  if(!issues.length) issues.push({sev:'ok',text:'Ошибок и предупреждений не найдено. Файл готов к экспорту.'});
+  return issues;
+}
+function wpOrNull(){ return wmProps(); }
+function highlightJson(txt){
+  const safe=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return safe.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"\s*:)|("(?:\\.|[^"\\])*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g,
+    (m,com,key,str,num,lit)=>{
+      if(com) return '<span class="tok-comment">'+com+'</span>';
+      if(key) return '<span class="tok-key">'+key+'</span>';
+      if(str) return '<span class="tok-str">'+str+'</span>';
+      if(num) return '<span class="tok-num">'+num+'</span>';
+      if(lit) return '<span class="tok-bool">'+lit+'</span>';
+      return m;
+    });
+}
+function renderTab5(){
+  curPanel=5; PANEL_FNS[5]={bind:[],act:[]};
+  const issues=validateLevel();
+  let ib=issues.map(x=>'<div class="issue '+x.sev+'"><span>'+(x.sev==='error'?'⛔':x.sev==='warn'?'⚠️':'✅')+'</span><span>'+esc(x.text)+'</span></div>').join('');
+  let h='<div class="grid2"><div>';
+  h+=card('Валидация уровня','🔍','проверка перед сохранением',ib
+    +'<div class="row" style="margin-top:10px"><button class="btn sm" '+act(()=>renderAll())+'>↻ Перепроверить</button>'
+    +'<button class="btn sm amber" '+act(()=>{const p=document.getElementById('jsonPreview');if(p)p.textContent=M.text();toast('Предпросмотр обновлён');})+'/>Обновить JSON</button></div>');
+  let ab='<div class="row"><button class="btn primary" '+act(()=>downloadJson())+'>⬇ Скачать level.json</button>'
+    +'<button class="btn" '+act(()=>copyJson())+'>📋 Копировать JSON</button>'
+    +'<button class="btn" '+act(()=>{state.rawOpen=!state.rawOpen;renderAll();})+' >'+(state.rawOpen?'👁 Предпросмотр':'✎ Сырой JSON')+'</button>'
+    +'<button class="btn" '+act(()=>document.getElementById('fileInput').click())+'>📂 Загрузить</button></div>';
+  ab+='<div class="note small">Экспорт идёт из внутреннего дерева документа: неизвестные объекты, незнакомые поля, комментарии <code>//</code> и висячие запятые сохраняются без потерь.</div>'
+    +'<div class="note warn small">Установка: <code>Android/data/com.ea.game.pvz2_row/files/No_Backup/CDN.&lt;версия&gt;/levels/</code> (на Some Games — <code>com.ea.game.pvz2_row</code>). Сделайте резервную копию оригинального файла. Для конвертации JSON → <code>.rton</code> используйте RTON2JSON / инструменты сообщества (например, PvZ2Tools, pvz2-rton).</div>';
+  h+=card('Экспорт и установка','💾','',ab)+'</div><div>';
+  let jb='';
+  if(state.rawOpen){
+    jb='<textarea id="rawJson" rows="24" style="min-height:460px" '+bind(el=>{try{M.load(el.value);saveLocal();}catch(_){}})+'>'+esc(M.text())+'</textarea>'
+      +'<div class="row" style="margin-top:8px"><button class="btn sm primary" '+act(()=>{
+        try{ M.load(document.getElementById('rawJson').value); saveLocal(); renderAll(); toast('JSON применён'); }
+        catch(e){ toast('Ошибка JSON: '+e.message,true); }
+      })+'>✓ Применить текст</button><span class="small muted">Ошибка парсинга не разрушает текущий документ (пока не нажата кнопка).</span></div>';
+  } else jb='<pre class="json-pre" id="jsonPreview">'+highlightJson(M.text())+'</pre>';
+  h+=card(state.rawOpen?'Сырой JSON (прямое редактирование)':'Живой предпросмотр JSON','{ }','',jb)+'</div></div>';
+  h+=card('Честная справка по схеме (сверено с реальными файлами PvZ 2)','🔎','об ошибках в исходном промпте',
+    '<div class="note danger small"><b>Выдуманный класс:</b> <code>StarChallengeSpendNoMoreThanSunProps</code> в игре отсутствует — реальный класс <code>StarChallengeSunUsedProps</code> с полем <code>MaximumSun</code>. В редакторе используется настоящий.</div>'
+    +'<div class="note warn small"><b>Порталы:</b> <code>zombieportal_egypt, _pirate, _west, _future, _dark, _beach, _iceage, _lostcity, _eighties, _dino</code> подтверждены в <code>GridItemTypes.json</code>; <code>zombieportal_modern</code> и <code>zombieportal_rome</code> в этой базе не найдены (оставлены кнопками для ручного ввода и помечены как неподтверждённые). Для «Современности»/«Рима» порталы вызываются через <code>SpawnModernPortalsWaveActionProps</code> с <code>PortalType</code>.</div>'
+    +'<div class="note small"><b>Подтверждены:</b> <code>LevelDefinition</code>, <code>SeedBankProperties</code>, <code>ConveyorSeedBankProperties</code>, <code>SunDropperProperties</code>, <code>PlantCooldownModifierProperties</code> (CooldownMultiplier), <code>LastStandMinigameProperties</code>, <code>ProtectThePlantChallengeProperties</code>, <code>ProtectTheGridItemChallengeProperties</code>, <code>GravestoneProperties</code>, <code>InitialGridItemProperties</code>, <code>InitialPlantProperties</code>, <code>PowerTileProperties</code>, <code>RailcartProperties</code>, <code>StarChallengeModuleProperties</code> + 7 классов условий, <code>ZombieType</code> + <code>ZombiePropertySheet</code>/специализированные, <code>WaveManagerModuleProperties</code>, <code>WaveManagerProperties</code>, <code>SpawnZombiesJitteredWaveActionProps</code>, <code>SpawnZombiesFromGroundSpawnerProps</code>, <code>SpawnModernPortalsWaveActionProps</code>. Миры: <code>RenaiStage</code>/<code>RenaiMowers</code> и <code>RomanMowers</code>, а не <code>RomeStage</code>/<code>RomeMowers</code>.</div>');
+  return h;
+}
+
+/* ============================================================
+   Экспорт, импорт, автосохранение, события интерфейса
+  ============================================================ */
+function downloadJson(){
+  const text=M.text(),blob=new Blob([text],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url; a.download='level.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000); toast('level.json скачан');
+}
+function copyJson(){
+  const text=M.text();
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>toast('JSON скопирован'),()=>fallbackCopy(text));
+  else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('JSON скопирован'); }catch(_){ toast('Не удалось скопировать','true'); }
+  ta.remove();
+}
+function loadFromText(text,name){
+  try{
+    M.load(text); state.selectedWave=0; state.editZombie=null;
+    saveLocal(); renderAll(); toast('Загружен файл: '+(name||'JSON'));
+  }catch(e){ toast('Ошибка загрузки: '+e.message,true); }
+}
+let saveTimer=null;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{ localStorage.setItem(STORE_KEY,JSON.stringify({text:M.text(),rtidMode:state.rtidMode,normalizeRtid:state.normalizeRtid,activeTab:state.activeTab})); }catch(_){}
+  },250);
+}
+function updateBadges(){
+  let b0=0;
+  ['SunDropperProperties','SeedBankProperties','ConveyorSeedBankProperties','PlantCooldownModifierProperties','LastStandMinigameProperties','ProtectThePlantChallengeProperties','ProtectTheGridItemChallengeProperties'].forEach(c=>b0+=M.byClass(c).length);
+  document.getElementById('badge0').textContent=b0;
+  let b1=0;
+  [plantModule(),graveModule(),gridModule(),powerModule(),railModule()].forEach(m=>{
+    if(!m) return;
+    const d=M.objdata(m.node);
+    ['InitialPlantPlacements','ForceSpawnData','InitialGridItemPlacements','LinkedTiles','Rails','Railcarts'].forEach(k=>{const n=getN(d,k); if(n&&n.t==='arr') b1+=n.items.length;});
+  });
+  document.getElementById('badge1').textContent=b1;
+  let b2=0; starChallenges().forEach(({arr})=>b2+=arr.items.length); document.getElementById('badge2').textContent=b2;
+  document.getElementById('badge3').textContent=customZombies().length;
+  document.getElementById('badge4').textContent=wavesArr()?wavesArr().items.length:0;
+  const iss=validateLevel().filter(x=>x.sev!=='ok');
+  const b5=document.getElementById('badge5'); b5.textContent=iss.length; b5.className='badge'+(iss.some(x=>x.sev==='error')?' amber':'');
+}
+function renderAll(){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===state.activeTab));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===state.activeTab));
+  const panel=document.getElementById('panel'+state.activeTab);
+  panel.innerHTML=[renderTab0,renderTab1,renderTab2,renderTab3,renderTab4,renderTab5][state.activeTab]();
+  wireCombos(panel);
+  updateBadges();
+  saveLocal();
+}
+function setRtidMode(mode){
+  state.rtidMode=mode; state.normalizeRtid=true;
+  document.getElementById('normRtid').checked=true;
+  document.querySelectorAll('#rtidSeg button').forEach(b=>b.classList.toggle('on',b.dataset.rtid===mode));
+  renderAll(); toast('Формат RTID: '+(mode==='dot'?'@.':'@CurrentLevel'));
+}
+function init(){
+  document.querySelectorAll('.panel').forEach((p,i)=>{p.dataset.p=i;});
+  document.getElementById('tabs').addEventListener('click',e=>{
+    const t=e.target.closest('.tab'); if(!t) return;
+    state.activeTab=+t.dataset.tab; renderAll();
+  });
+  const main=document.querySelector('main');
+  function handleBind(ev){
+    const el=ev.target, bid=el.dataset&&el.dataset.bid; if(bid==null) return;
+    const p=el.closest('.panel'); if(!p) return;
+    const fn=PANEL_FNS[+p.dataset.p].bind[+bid];
+    if(fn){ fn(el); updateBadges(); saveLocal();
+      if(state.activeTab===5&&!state.rawOpen){ const pre=document.getElementById('jsonPreview'); if(pre) pre.innerHTML=highlightJson(M.text()); }
+    }
+  }
+  main.addEventListener('input',handleBind);
+  main.addEventListener('change',handleBind);
+  main.addEventListener('click',e=>{
+    const el=e.target.closest('[data-aid]'); if(!el) return;
+    const p=el.closest('.panel'); if(!p) return;
+    const fn=PANEL_FNS[+p.dataset.p].act[+el.dataset.aid];
+    if(fn) fn();
+  });
+  main.addEventListener('contextmenu',e=>{
+    const cell=e.target.closest('.cell'); if(!cell) return;
+    e.preventDefault(); eraseCell(+cell.dataset.x,+cell.dataset.y); renderAll();
+  });
+  main.addEventListener('click',e=>{
+    if(e.button!==0) return;
+    const cell=e.target.closest('.cell'); if(!cell) return;
+    applyBrush(+cell.dataset.x,+cell.dataset.y); renderAll();
+  });
+  document.getElementById('rtidSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(b) setRtidMode(b.dataset.rtid);
+  });
+  document.getElementById('normRtid').addEventListener('change',e=>{ state.normalizeRtid=e.target.checked; renderAll(); });
+  document.getElementById('btnNew').addEventListener('click',()=>confirmBox('Новый уровень?','Текущий уровень в локальном хранилище будет заменён новым шаблоном.',()=>{ newLevel(); toast('Создан новый уровень'); }));
+  document.getElementById('btnLoad').addEventListener('click',()=>document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=()=>loadFromText(String(r.result),f.name); r.readAsText(f,'utf-8');
+    e.target.value='';
+  });
+  document.getElementById('btnDownload').addEventListener('click',downloadJson);
+  window.addEventListener('dragover',e=>{ e.preventDefault(); document.getElementById('dropzone').classList.add('on'); });
+  window.addEventListener('dragleave',e=>{ if(e.relatedTarget===null) document.getElementById('dropzone').classList.remove('on'); });
+  window.addEventListener('drop',e=>{
+    e.preventDefault(); document.getElementById('dropzone').classList.remove('on');
+    const f=e.dataTransfer.files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=()=>loadFromText(String(r.result),f.name); r.readAsText(f,'utf-8');
+  });
+  document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') e.target.classList.remove('on'); });
+  let saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); }catch(_){}
+  if(saved&&saved.text){ try{ M.load(saved.text); state.rtidMode=saved.rtidMode||'CurrentLevel'; state.normalizeRtid=!!saved.normalizeRtid; state.activeTab=+saved.activeTab||0;
+      document.getElementById('normRtid').checked=state.normalizeRtid;
+      document.querySelectorAll('#rtidSeg button').forEach(b=>b.classList.toggle('on',b.dataset.rtid===state.rtidMode));
+    }catch(_){ newLevel(); }
+  } else newLevel();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
